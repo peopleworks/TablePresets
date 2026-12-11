@@ -16,6 +16,8 @@ person with the data runs it and sends back only the result.
 
 **Created by Pedro Hernandez**, [PeopleWorks Services](https://peopleworksservices.com)
 
+<img alt="Table Presets with the invented course sections loaded: Table A and the recipes on the left, the presets on the right, and Totals by group with a small bar beside each sum of Enrolled by Campus." src="assets/readme/tool.png" width="100%">
+
 ---
 
 ## Contents
@@ -71,6 +73,14 @@ Counts and sums (Counts, Totals by group, Cross-tab totals, Blanks, Dates per mo
 Log digest, Counts only) show a small bar beside each number, so the largest groups stand out at a glance. The
 number stays in the cell, and Copy and Download carry the numbers only.
 
+All the pictures here come from the invented tables in the page (the **Course sections** button).
+
+| Totals by group: each CRN once per campus | Compare two columns: Enrolled > Capacity |
+|---|---|
+| <img alt="Totals of Enrolled by Campus: five campuses with a bar beside each sum, a Total of the groups line and an Each CRN once line." src="assets/result-bars.png"> | <img alt="Rows where Enrolled is greater than Capacity: 32 of 419 rows, each with its sheet row, the two values and the difference." src="assets/readme/compare-two-columns.png"> |
+| **Dirty data: the same value written two ways** | **Dates: format, range and rows per month** |
+| <img alt="Dirty data checks: double spaces, spaces around a value, a hidden character, a campus written two ways and text in a number column, each with its sheet rows." src="assets/readme/dirty-data.png"> | <img alt="Dates in Start Date: format M/D/Y, one blank, one invalid date, earliest and latest, and rows per month with a bar each." src="assets/readme/dates.png"> |
+
 | Preset | What it answers |
 |---|---|
 | Profile | Each column: what it looks like, blanks, distinct values, min and max, leading zeros |
@@ -104,6 +114,8 @@ way of working:
 2. You send the recipe file, not a request for the data.
 3. The person who has the data opens the page, imports the recipe, opens their file, and presses **Run recipe**.
 4. They send back the result, not the file.
+
+<img alt="A recipe run on the invented sections: the note from the recipe on top, then six steps in plain English, each with a one-line finding." src="assets/recipe-run.png" width="100%">
 
 A recipe keeps column names, options, rule text and the note; never the table's rows. A result, though, is made
 from the rows, and many presets show values (repeated keys, group names, minimum and maximum). For a result without

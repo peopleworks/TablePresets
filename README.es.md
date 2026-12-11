@@ -16,6 +16,8 @@ tiene los datos la corre y te devuelve solo el resultado.
 
 **Creado por Pedro Hernández**, [PeopleWorks Services](https://peopleworksservices.com)
 
+<img alt="Table Presets con las secciones inventadas cargadas: Table A y las recetas a la izquierda, los presets a la derecha, y Totals by group con una barra pequeña junto a cada suma de Enrolled por Campus." src="assets/readme/tool.png" width="100%">
+
 La página está en inglés; esta guía explica cada botón por su nombre en pantalla.
 
 ---
@@ -75,6 +77,14 @@ Los conteos y sumas (Counts, Totals by group, los totales de Cross-tab, Blanks, 
 check, Log digest, Counts only) muestran una barra pequeña junto a cada número, para ver de un vistazo los grupos
 más grandes. El número sigue en la celda, y Copy y Download llevan solo los números.
 
+Todas las imágenes de esta guía salen de las tablas inventadas de la página (el botón **Course sections**).
+
+| Totals by group: cada CRN una vez por campus | Compare two columns: Enrolled > Capacity |
+|---|---|
+| <img alt="Totales de Enrolled por Campus: cinco campus con una barra junto a cada suma, una línea Total of the groups y otra Each CRN once." src="assets/result-bars.png"> | <img alt="Filas donde Enrolled es mayor que Capacity: 32 de 419 filas, cada una con su fila de la hoja, los dos valores y la diferencia." src="assets/readme/compare-two-columns.png"> |
+| **Dirty data: el mismo valor escrito de dos formas** | **Dates: formato, rango y filas por mes** |
+| <img alt="Revisión de datos sucios: dobles espacios, espacios alrededor de un valor, un carácter oculto, un campus escrito de dos formas y texto en una columna numérica, cada uno con sus filas." src="assets/readme/dirty-data.png"> | <img alt="Fechas en Start Date: formato M/D/A, un vacío, una fecha inválida, la primera y la última, y filas por mes con una barra cada una." src="assets/readme/dates.png"> |
+
 | Preset | Qué responde |
 |---|---|
 | Profile | Cada columna: cómo se ve, vacíos, valores distintos, mínimo y máximo, ceros a la izquierda |
@@ -110,6 +120,8 @@ forma de trabajar:
 3. Quien tiene los datos abre la página, importa la receta (**Import...**), abre su archivo y pulsa
    **Run recipe**.
 4. Te devuelve el resultado, no el archivo.
+
+<img alt="Una receta corrida sobre las secciones inventadas: arriba la nota de la receta, luego seis pasos en inglés sencillo, cada uno con su hallazgo en una línea." src="assets/recipe-run.png" width="100%">
 
 Una receta guarda nombres de columnas, opciones, texto de reglas y la nota; nunca las filas de la tabla. Pero un
 resultado sale de las filas, y muchos presets muestran valores (claves repetidas, nombres de grupos, mínimo y
