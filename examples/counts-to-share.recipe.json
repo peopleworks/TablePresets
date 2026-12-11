@@ -1,0 +1,31 @@
+{
+  "kind": "TablePresets recipes",
+  "recipes": [
+    {
+      "name": "Counts to share",
+      "note": "Counts only: names, emails and IDs are never picked. Values seen fewer than 10 times are folded. Read every line before you send it.",
+      "columns": [
+        "Sample ID",
+        "First Name",
+        "Last Name",
+        "Email",
+        "Program",
+        "Status",
+        "Campus",
+        "Credits"
+      ],
+      "steps": [
+        {
+          "preset": "share",
+          "columns": [
+            "Program",
+            "Status",
+            "Campus"
+          ],
+          "minCount": 10
+        }
+      ],
+      "version": 1
+    }
+  ]
+}

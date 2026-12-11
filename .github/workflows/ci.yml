@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Unit tests (presets, recipes, example recipes)
+        run: node --test tests/presets.test.js
+
+      - name: Every example recipe parses
+        run: |
+          node -e "
+          const fs = require('fs'), P = require('./presets.js');
+          for (const f of fs.readdirSync('examples').filter((x) => x.endsWith('.recipe.json'))) {
+            P.parseRecipes(fs.readFileSync('examples/' + f, 'utf8'));
+            console.log('ok ' + f);
+          }"
+
+      - name: The page keeps its no-network policy
+        run: grep -q "connect-src 'none'" index.html

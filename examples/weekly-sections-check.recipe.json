@@ -1,0 +1,53 @@
+{
+  "kind": "TablePresets recipes",
+  "recipes": [
+    {
+      "name": "Weekly sections check",
+      "note": "Run this on the weekly course sections export (Table A only).\nRead the five results, then send back only the result, not the file.",
+      "columns": [
+        "Term",
+        "CRN",
+        "Dept",
+        "Course",
+        "Campus",
+        "Mode",
+        "Status",
+        "Capacity",
+        "Enrolled",
+        "Start Date",
+        "Room"
+      ],
+      "steps": [
+        {
+          "preset": "duplicates",
+          "keys": [
+            "Term",
+            "CRN"
+          ],
+          "ignoreCase": false
+        },
+        {
+          "preset": "dirty"
+        },
+        {
+          "preset": "dates",
+          "column": "Start Date"
+        },
+        {
+          "preset": "totals",
+          "groups": [
+            "Campus"
+          ],
+          "value": "Enrolled",
+          "key": "CRN"
+        },
+        {
+          "preset": "crosstab",
+          "row": "Campus",
+          "col": "Status"
+        }
+      ],
+      "version": 1
+    }
+  ]
+}

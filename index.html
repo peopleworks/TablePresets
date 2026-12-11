@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Table Presets</title>
+<style>
+:root{--bg:#F5F8FB;--panel:#fff;--panel2:#F1F5FA;--line:#DEE7F0;--line2:#C8D5E4;--tx:#0F1B2E;--mu:#55657C;--ac:#0E7490;--acBg:#E4F4F9;--acLine:#A5DCE8;--am:#92400E;--amBg:#FDF3DC;--amLine:#E5C489;--gr:#15803D;--grBg:#E7F6ED;--mono:"Cascadia Mono",Consolas,monospace;--sans:"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 var(--sans)}
+header{display:flex;align-items:baseline;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{margin:0;font-size:20px}
+header .tag{font-size:12px;color:var(--gr);background:var(--grBg);border:1px solid #A6D9B9;border-radius:10px;padding:1px 9px}
+header .sub{color:var(--mu);font-size:13px}
+main{display:grid;grid-template-columns:380px 1fr;gap:18px;padding:18px 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 8px}
+textarea{width:100%;height:120px;font:12px var(--mono);border:1px solid var(--line2);border-radius:6px;padding:6px;resize:vertical}
+button,select,input[type=number]{font:inherit}
+button{border:1px solid var(--line2);background:var(--panel);border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--tx)}
+button:hover{border-color:var(--ac)}
+button.primary{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.status{font-size:12.5px;color:var(--mu);margin-top:6px}
+.status b{color:var(--tx)}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.preset{text-align:left;padding:9px 10px;border-radius:8px}
+.preset .t{font-weight:600;display:block}
+.preset .d{font-size:12px;color:var(--mu);display:block;margin-top:2px}
+.preset.on{border-color:var(--ac);background:var(--acBg);box-shadow:inset 0 0 0 1px var(--ac)}
+.preset.share .t{color:var(--am)}
+.pgroup{grid-column:1/-1;font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 -2px}
+#rText{width:100%;height:260px;margin-bottom:10px}
+.opts input[type=text]{font:inherit;padding:4px;width:180px}
+.opts{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.opts label{font-size:12.5px;color:var(--mu);display:flex;flex-direction:column;gap:3px}
+.opts select{min-width:160px;padding:4px}
+.opts textarea{font:12.5px ui-monospace,Consolas,monospace;width:100%;min-height:130px;padding:6px;box-sizing:border-box}
+.rulehelp{font-size:12px;color:var(--mu);width:100%}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;margin-top:6px}
+.checks label{flex-direction:row;align-items:center;gap:6px;color:var(--tx);font-size:13px}
+.hint{font-size:11px;color:var(--am);background:var(--amBg);border:1px solid var(--amLine);border-radius:8px;padding:0 6px}
+.result h3{margin:0 0 6px;font-size:16px}
+.notes{margin:0 0 10px;padding-left:18px;color:var(--mu);font-size:13px}
+.banner{background:var(--amBg);border:1px solid var(--amLine);color:var(--am);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.err{background:#FDECEC;border:1px solid #F3B9B9;color:#8A1F1F;border-radius:8px;padding:8px 12px}
+.tablewrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;font-weight:600;border-bottom:1px solid var(--line2);padding:6px 9px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:5px 9px;vertical-align:top;white-space:pre-wrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.privacy{font-size:12px;color:var(--mu)}
+.steps{margin:6px 0 0;padding-left:20px;font-size:13px}
+.steps li{margin:3px 0}
+.steps button{font-size:11.5px;padding:1px 6px;margin-left:6px}
+.note{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ac);background:var(--panel2);font-size:12.5px;white-space:pre-wrap}
+textarea.noteIn{height:64px;font:12.5px var(--sans);margin-top:8px}
+.stepblock{border-top:1px solid var(--line,#e2e6ea);margin-top:16px;padding-top:10px}
+.stepblock h4{margin:0 0 4px;font-size:14px}
+.recipe input[type=text]{font:inherit;padding:4px;width:200px}
+.recipe select{padding:4px;min-width:200px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Table Presets</h1>
+  <span class="tag">Runs in this page only. Nothing is sent.</span>
+  <span class="sub">Paste a table from Excel or open a CSV, then pick a preset.</span>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>Table A</h2>
+      <textarea id="inA" wrap="off" spellcheck="false" placeholder="Paste cells from Excel here (Ctrl+V), headers in the first row."></textarea>
+      <div class="row">
+        <button id="fileA">Open CSV...</button>
+        <button id="clearA" title="Empty Table A, ready for a new paste or file" disabled>Clear</button>
+        <input type="file" id="fileAIn" accept=".csv,.tsv,.txt" hidden>
+        <label><input type="checkbox" id="hdr" checked> First row is headers</label>
+      </div>
+      <div class="status" id="stA">No table yet.</div>
+    </div>
+    <div class="card">
+      <h2>Table B (for the two-table presets)</h2>
+      <textarea id="inB" wrap="off" spellcheck="false" placeholder="Paste the second table here."></textarea>
+      <div class="row">
+        <button id="fileB">Open CSV...</button>
+        <button id="clearB" title="Empty Table B, ready for a new paste or file" disabled>Clear</button>
+        <input type="file" id="fileBIn" accept=".csv,.tsv,.txt" hidden>
+      </div>
+      <div class="status" id="stB">No table yet.</div>
+    </div>
+    <div class="card recipe">
+      <h2>Recipes</h2>
+      <div class="status">A recipe is a list of presets with their options, saved by name to run again on the next file. It keeps column names, options, rules and a note you type; never the table's rows.</div>
+      <div class="row">
+        <select id="recipeList"></select>
+        <button class="primary" id="recipeRun">Run recipe</button>
+      </div>
+      <div class="note" id="recipeNoteShow" hidden></div>
+      <div class="row">
+        <button id="recipeExport">Export</button>
+        <button id="recipeImport">Import...</button>
+        <input type="file" id="recipeImportIn" accept=".json" hidden>
+        <button id="recipeDelete">Delete</button>
+      </div>
+      <h2 style="margin-top:14px">New recipe</h2>
+      <div class="status" id="draftEmpty">No steps yet. Set up a preset on the right, then press "Add to recipe".</div>
+      <ol class="steps" id="draftSteps"></ol>
+      <textarea id="recipeNoteIn" class="noteIn" spellcheck="true" placeholder="Note for whoever runs it (optional): what you need, and what to send back. For example: run this on the CSV of report X and send me only the result."></textarea>
+      <div class="row">
+        <input type="text" id="recipeName" placeholder="Recipe name">
+        <button id="recipeSave">Save recipe</button>
+        <button id="recipeClear">Clear steps</button>
+      </div>
+      <div class="status" id="recipeMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Try it with invented data</h2>
+      <div class="row" style="margin-top:0">
+        <button id="sampleSections">Course sections</button>
+        <button id="sampleCompare">Sections, before and after</button>
+        <button id="sampleRoster">Invented roster</button>
+        <button id="sampleJoin">Sections and a room list</button>
+        <button id="sampleList">Campus against a list</button>
+        <button id="sampleLog">Invented job log</button>
+        <button id="sampleScores">Invented test scores</button>
+      </div>
+      <p class="privacy">The page has no network access: its security policy blocks every connection, and it loads no fonts or libraries from the web. Files are read in the browser and never uploaded.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Presets</h2>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div class="card" id="optsCard">
+      <h2>Options</h2>
+      <div class="opts" id="opts"></div>
+      <div class="row"><button class="primary" id="run">Run preset</button><button id="addStep">Add to recipe</button></div>
+    </div>
+    <div class="card result" id="result" hidden>
+      <h3 id="rTitle"></h3>
+      <div id="rBanner"></div>
+      <ul class="notes" id="rNotes"></ul>
+      <textarea id="rText" readonly wrap="off" spellcheck="false" hidden></textarea>
+      <div class="row" style="margin:0 0 10px">
+        <button id="copy">Copy result</button>
+        <button id="download">Download CSV</button>
+        <span class="status" id="copied"></span>
+      </div>
+      <div class="tablewrap"><table id="rTable"></table></div>
+      <div id="rSteps"></div>
+    </div>
+  </section>
+</main>
+
+<script src="presets.js"></script>
+<script src="sample-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var P = window.TablePresets, $ = function (id) { return document.getElementById(id); };
+  var A = null, B = null, current = 'profile', lastResult = null, rulesText = '', resultUsedB = false;
+  var NEEDS_B = { compare: 1, join: 1, vslist: 1 };
+
+  var PRESETS = [
+    { g: 'One table' },
+    { id: 'profile', t: 'Profile', d: 'Each column: type, blanks, distinct, min and max.' },
+    { id: 'blanks', t: 'Blanks', d: 'Which columns are incomplete.' },
+    { id: 'counts', t: 'Counts', d: 'How many rows per value of one column.' },
+    { id: 'duplicates', t: 'Duplicates', d: 'Keys that appear more than once.' },
+    { id: 'crosstab', t: 'Cross-tab', d: 'Counts of one column by another.' },
+    { id: 'totals', t: 'Totals by group', d: 'Sum a number per group; a key counted once per group.' },
+    { id: 'dirty', t: 'Dirty data', d: 'Spaces, hidden characters, variants, lost zeros.' },
+    { id: 'dates', t: 'Dates', d: 'Format, range, invalid dates, rows per month.' },
+    { id: 'shapes', t: 'Value shapes', d: 'Each column as patterns like 999 or A99: lengths, placeholders.' },
+    { id: 'rules', t: 'Rules check', d: 'Write rules per column; count the rows that break them.' },
+    { g: 'Two tables (A and B)' },
+    { id: 'compare', t: 'Compare A and B', d: 'Rows only in one table, and what changed.' },
+    { id: 'join', t: 'Join preview', d: 'Matches, rows an inner join drops, fan-out.' },
+    { id: 'vslist', t: 'Values against a list', d: 'Values not in the list, list entries never used.' },
+    { g: 'SQL and logs' },
+    { id: 'listsql', t: 'List to SQL', d: 'A column as IN lists of 1,000, or an Argos Memo list.' },
+    { id: 'digest', t: 'Log digest', d: 'Paste a job log: repeated lines grouped and counted.' },
+    { g: 'Share' },
+    { id: 'share', t: 'Counts only, to share', d: 'Picked columns as counts, small groups folded.', cls: 'share' }
+  ];
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function load(which) {
+    var text = $(which === 'A' ? 'inA' : 'inB').value, st = $(which === 'A' ? 'stA' : 'stB');
+    st.textContent = '';
+    $(which === 'A' ? 'clearA' : 'clearB').disabled = !text.length;
+    if (!text.trim()) { if (which === 'A') A = null; else B = null; st.textContent = 'No table yet.'; renderOpts(); return; }
+    try {
+      var t = P.parseTable(text, { hasHeader: $('hdr').checked });
+      if (which === 'A') A = t; else B = t;
+      st.appendChild(el('b', null, t.rows.length.toLocaleString() + ' rows x ' + t.columns.length + ' columns'));
+      st.appendChild(document.createTextNode(' (' + (t.delimiter === '\t' ? 'tab' : t.delimiter) + ' separated' + (t.ragged ? ', ' + t.ragged + ' short rows padded' : '') + ')'));
+    } catch (e) {
+      if (which === 'A') A = null; else B = null;
+      st.textContent = e.message;
+    }
+    renderOpts();
+  }
+
+  function readFile(input, which) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { $(which === 'A' ? 'inA' : 'inB').value = r.result; load(which); };
+    r.readAsText(f);
+    input.value = '';
+  }
+
+  // A list with a first choice meaning "none" (value '').
+  function optSelect(id, label, cols, none) {
+    var lab = el('label', null, label), s = el('select', { id: id });
+    s.appendChild(el('option', { value: '' }, none));
+    cols.forEach(function (c) { s.appendChild(el('option', { value: c }, c)); });
+    lab.appendChild(s);
+    return lab;
+  }
+
+  function colSelect(id, label, cols, multiple) {
+    var lab = el('label', null, label), s = el('select', { id: id });
+    if (multiple) { s.multiple = true; s.size = Math.min(6, cols.length); }
+    cols.forEach(function (c) { s.appendChild(el('option', { value: c }, c)); });
+    lab.appendChild(s);
+    return lab;
+  }
+
+  function renderPresets() {
+    var box = $('presets'); box.textContent = '';
+    PRESETS.forEach(function (p) {
+      if (p.g) { box.appendChild(el('div', { class: 'pgroup' }, p.g)); return; }
+      var b = el('button', { class: 'preset' + (p.cls ? ' ' + p.cls : '') + (p.id === current ? ' on' : ''), type: 'button' });
+      b.appendChild(el('span', { class: 't' }, p.t));
+      b.appendChild(el('span', { class: 'd' }, p.d));
+      b.addEventListener('click', function () { current = p.id; renderPresets(); renderOpts(); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderOpts() {
+    var o = $('opts'); o.textContent = '';
+    if (!A) { o.appendChild(el('span', { class: 'status' }, 'Paste or open Table A first.')); return; }
+    var cols = A.columns;
+    if (current === 'counts') {
+      o.appendChild(colSelect('oCol', 'Column', cols));
+      var top = el('label', null, 'Show top (0 = all)'), n = el('input', { type: 'number', id: 'oTop', min: '0', value: '50' }); n.style.width = '80px'; top.appendChild(n); o.appendChild(top);
+      var ic = el('label', null, ''); ic.style.flexDirection = 'row'; var cb = el('input', { type: 'checkbox', id: 'oCase' }); ic.appendChild(cb); ic.appendChild(document.createTextNode(' Ignore case')); o.appendChild(ic);
+    } else if (current === 'duplicates') {
+      o.appendChild(colSelect('oKeys', 'Key column(s), Ctrl+click for several', cols, true));
+      var ic2 = el('label', null, ''); ic2.style.flexDirection = 'row'; ic2.appendChild(el('input', { type: 'checkbox', id: 'oCase' })); ic2.appendChild(document.createTextNode(' Ignore case')); o.appendChild(ic2);
+    } else if (current === 'crosstab') {
+      o.appendChild(colSelect('oRow', 'Rows', cols)); o.appendChild(colSelect('oColX', 'Columns', cols));
+      if (cols.length > 1) $('oColX').selectedIndex = 1;
+    } else if (current === 'totals') {
+      o.appendChild(colSelect('oGroups', 'Group by (up to 3), Ctrl+click for several', cols, true));
+      o.appendChild(optSelect('oVal', 'Number to sum', cols, '(none: count rows)'));
+      o.appendChild(optSelect('oKey', 'Count each value once per group', cols, '(none: every row)'));
+    } else if (current === 'dates') {
+      o.appendChild(colSelect('oCol', 'Date column', cols));
+    } else if (current === 'shapes') {
+      o.appendChild(colSelect('oCols', 'Columns (none picked = all), Ctrl+click for several', cols, true));
+      var ts = el('label', null, 'Shapes per column (0 = all)'), tsi = el('input', { type: 'number', id: 'oTopS', min: '0', value: '8' }); tsi.style.width = '80px'; ts.appendChild(tsi); o.appendChild(ts);
+      var kc = el('label'); kc.style.flexDirection = 'row'; kc.appendChild(el('input', { type: 'checkbox', id: 'oKeepCase' })); kc.appendChild(document.createTextNode(' Lower case as a')); o.appendChild(kc);
+      var cl = el('label'); cl.style.flexDirection = 'row'; cl.appendChild(el('input', { type: 'checkbox', id: 'oCollapse' })); cl.appendChild(document.createTextNode(' Runs of letters as A+')); o.appendChild(cl);
+    } else if (current === 'rules') {
+      var rl = el('label', null, 'Rules, one line per column: Column: rule; rule'); rl.style.width = '100%';
+      var ta = el('textarea', { id: 'oRules', spellcheck: 'false', placeholder: 'Score: required; number; between 1 36\nCode: length 2; in ST, DT\nScore: ignore --' });
+      ta.value = rulesText; ta.addEventListener('input', function () { rulesText = ta.value; });
+      rl.appendChild(ta); o.appendChild(rl);
+      o.appendChild(el('div', { class: 'rulehelp' }, 'Rules: required, number, integer, digits, between 1 36, length 2 (or 1-30), max 30, pattern ^[A-Z]\\d+$, in A, B, C, unique, ignore -- (values skipped by the other rules). Blank cells are checked only by "required". Lines starting with # are notes.'));
+      var db = el('button', { type: 'button', id: 'oDraft' }, 'Draft rules from this data');
+      db.addEventListener('click', function () { rulesText = ta.value = P.draftRules(A); });
+      o.appendChild(db);
+      var sv = el('label'); sv.style.flexDirection = 'row'; sv.appendChild(el('input', { type: 'checkbox', id: 'oShowVals' })); sv.appendChild(document.createTextNode(' Show breaking values, not only shapes')); o.appendChild(sv);
+    } else if (current === 'listsql') {
+      o.appendChild(colSelect('oCol', 'Column', cols));
+      var nm = el('label', null, 'SQL column name'), ni = el('input', { type: 'text', id: 'oSqlCol', placeholder: 'from the header' }); nm.appendChild(ni); o.appendChild(nm);
+      var qs = el('label', null, 'Quotes'), qsel = el('select', { id: 'oQuote' });
+      [['always', 'Quote (safe default)'], ['never', 'No quotes (NUMBER column only)'], ['auto', 'Automatic']].forEach(function (q) { qsel.appendChild(el('option', { value: q[0] }, q[1])); });
+      qs.appendChild(qsel); o.appendChild(qs);
+      var fs = el('label', null, 'Output'), fsel = el('select', { id: 'oForm' });
+      [['in', 'IN lists for SQL'], ['lines', 'One per line (Argos Memo)']].forEach(function (q) { fsel.appendChild(el('option', { value: q[0] }, q[1])); });
+      fs.appendChild(fsel); o.appendChild(fs);
+    } else if (current === 'digest') {
+      o.appendChild(el('div', { class: 'status' }, 'Uses the text pasted in Table A as it is (a .log, a .lis or any text report).'));
+      var mn = el('label', null, 'Only patterns seen at least'), mi2 = el('input', { type: 'number', id: 'oMinT', min: '1', value: '1' }); mi2.style.width = '80px'; mn.appendChild(mi2); o.appendChild(mn);
+      var kw = el('label', null, 'Only lines with (comma separated)'), ki = el('input', { type: 'text', id: 'oKw', placeholder: 'total, error, invalid' }); kw.appendChild(ki); o.appendChild(kw);
+      var so = el('label', null, 'Order'), ssel = el('select', { id: 'oSort' });
+      [['count', 'Most frequent first'], ['order', 'As in the log']].forEach(function (q) { ssel.appendChild(el('option', { value: q[0] }, q[1])); });
+      so.appendChild(ssel); o.appendChild(so);
+      var kn = el('label'); kn.style.flexDirection = 'row'; kn.appendChild(el('input', { type: 'checkbox', id: 'oKeepNum' })); kn.appendChild(document.createTextNode(' Keep plain numbers (IDs, dates, emails stay masked)')); o.appendChild(kn);
+    } else if (current === 'vslist' || current === 'join') {
+      if (!B) { o.appendChild(el('span', { class: 'status' }, 'Paste or open Table B too.')); return; }
+      if (current === 'vslist') {
+        o.appendChild(colSelect('oCol', 'Values in Table A', cols));
+        o.appendChild(colSelect('oListCol', 'Valid list in Table B', B.columns));
+        var ic3 = el('label'); ic3.style.flexDirection = 'row'; ic3.appendChild(el('input', { type: 'checkbox', id: 'oCase' })); ic3.appendChild(document.createTextNode(' Ignore case')); o.appendChild(ic3);
+      } else {
+        o.appendChild(colSelect('oKeysA', 'Key column(s) in A', cols, true));
+        o.appendChild(colSelect('oKeysB', 'Same keys in B, same order', B.columns, true));
+      }
+    } else if (current === 'compare') {
+      if (!B) { o.appendChild(el('span', { class: 'status' }, 'Paste or open Table B too.')); return; }
+      var both = cols.filter(function (c) { return B.columns.indexOf(c) >= 0; });
+      if (!both.length) { o.appendChild(el('span', { class: 'status' }, 'Tables A and B share no column name.')); return; }
+      o.appendChild(colSelect('oKeys', 'Key column(s) in both tables', both, true));
+    } else if (current === 'share') {
+      var wrap = el('div'); wrap.style.width = '100%';
+      wrap.appendChild(el('div', { class: 'status' }, 'Pick the columns to count. Nothing is picked until you pick it.'));
+      var checks = el('div', { class: 'checks' });
+      cols.forEach(function (c, i) {
+        var lab = el('label'); var cb = el('input', { type: 'checkbox', 'data-col': c, class: 'shareCol' });
+        lab.appendChild(cb); lab.appendChild(document.createTextNode(c));
+        if (P.looksPersonal(c)) lab.appendChild(el('span', { class: 'hint' }, 'may identify a person'));
+        checks.appendChild(lab);
+      });
+      wrap.appendChild(checks);
+      var ap = el('label'); ap.style.flexDirection = 'row'; ap.style.marginTop = '8px'; ap.style.color = 'var(--am)';
+      ap.appendChild(el('input', { type: 'checkbox', id: 'oPersonal' })); ap.appendChild(document.createTextNode(' Also count columns marked "may identify a person" (off by default)'));
+      wrap.appendChild(ap);
+      var mc = el('label', null, 'Fold values seen fewer than'); var mi = el('input', { type: 'number', id: 'oMin', min: '1', value: '10' }); mi.style.width = '80px'; mc.appendChild(mi);
+      mc.style.marginTop = '8px'; wrap.appendChild(mc);
+      o.appendChild(wrap);
+    } else {
+      o.appendChild(el('span', { class: 'status' }, 'No options. Press Run.'));
+    }
+  }
+
+  function selected(id) { var s = $(id); return Array.from(s.selectedOptions).map(function (x) { return x.value; }); }
+
+  // The current preset and its options as a step: column names and settings, never rows.
+  function readStep() {
+    var c = current;
+    switch (c) {
+      case 'counts': return { preset: c, column: $('oCol').value, top: +$('oTop').value || 0, ignoreCase: $('oCase').checked };
+      case 'duplicates': return { preset: c, keys: selected('oKeys'), ignoreCase: $('oCase').checked };
+      case 'crosstab': return { preset: c, row: $('oRow').value, col: $('oColX').value };
+      case 'totals': return { preset: c, groups: selected('oGroups'), value: $('oVal').value, key: $('oKey').value };
+      case 'dates': return { preset: c, column: $('oCol').value };
+      case 'shapes': return { preset: c, columns: selected('oCols'), top: Math.max(0, +$('oTopS').value || 0), keepCase: $('oKeepCase').checked, collapseLetters: $('oCollapse').checked };
+      case 'rules': return { preset: c, rules: $('oRules').value, showValues: $('oShowVals').checked };
+      case 'compare': if (!B) throw new Error('Paste or open Table B too.'); return { preset: c, keys: selected('oKeys') };
+      case 'listsql': return { preset: c, column: $('oCol').value, sqlColumn: $('oSqlCol').value, quote: $('oQuote').value, form: $('oForm').value };
+      case 'digest': return { preset: c, minCount: +$('oMinT').value || 1, keywords: $('oKw').value, sort: $('oSort').value, keepNumbers: $('oKeepNum').checked };
+      case 'vslist': if (!B) throw new Error('Paste or open Table B too.'); return { preset: c, column: $('oCol').value, listColumn: $('oListCol').value, ignoreCase: $('oCase').checked };
+      case 'join':
+        if (!B) throw new Error('Paste or open Table B too.');
+        var ka = selected('oKeysA'), kb = selected('oKeysB');
+        // A list box returns columns in table order, not click order: pair by name when the names match.
+        if (ka.length === kb.length && ka.every(function (k) { return kb.indexOf(k) >= 0; })) kb = ka.slice();
+        return { preset: c, keysA: ka, keysB: kb };
+      case 'share':
+        var picked = Array.from(document.querySelectorAll('.shareCol')).filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-col'); });
+        if (!picked.length) throw new Error('Pick at least one column to count.');
+        return { preset: c, columns: picked, minCount: Math.max(1, +$('oMin').value || 10), allowPersonal: $('oPersonal').checked };
+    }
+    return { preset: c };
+  }
+
+  function run() {
+    if (!A) { show({ error: 'Paste or open Table A first.' }); return; }
+    resultUsedB = !!NEEDS_B[current];
+    try { show(P.runStep(readStep(), A, B, $('inA').value)); } catch (e) { show({ error: e.message }); }
+  }
+
+  // Empties one table. The result on screen goes too when it was made from that table (Table A: always;
+  // Table B: only for the two-table presets), so what is shown never belongs to a table that is gone.
+  function clearTable(which) {
+    var box = $(which === 'A' ? 'inA' : 'inB');
+    clearTimeout(timers[which]);
+    box.value = '';
+    load(which);
+    if (which === 'A' || resultUsedB) { $('result').hidden = true; lastResult = null; resultUsedB = false; }
+    box.focus();
+  }
+
+  var MAX_SHOWN = 1000;
+  function show(r) {
+    var box = $('result'); box.hidden = false;
+    $('rTitle').textContent = r.error ? 'Could not run' : r.title;
+    var ban = $('rBanner'); ban.textContent = '';
+    var notes = $('rNotes'); notes.textContent = '';
+    var tbl = $('rTable'); tbl.textContent = '';
+    var stepsBox = $('rSteps'); stepsBox.textContent = '';
+    $('copied').textContent = '';
+    var rt = $('rText'); rt.hidden = !(r && r.text); rt.value = r && r.text ? r.text : '';
+    lastResult = r.error ? null : r;
+    $('copy').disabled = $('download').disabled = !!r.error;
+    if (r.error) { ban.appendChild(el('div', { class: 'err' }, r.error)); return; }
+    var kinds = r.steps ? r.steps.map(function (x) { return x.preset; }) : [current];
+    if (kinds.indexOf('share') >= 0) ban.appendChild(el('div', { class: 'banner' }, 'Counts only, not a guarantee. Read every line before you share it.'));
+    if (kinds.indexOf('digest') >= 0) ban.appendChild(el('div', { class: 'banner' }, 'A reading aid, not a filter for sharing: names and other free text are not masked.'));
+    var all = [r].concat(r.steps || []);
+    var excelRisk = all.some(function (x) { return !x.text && x.rows.some(function (row) { return row.some(function (v) { return /^0\d/.test(v) || /^\d{16,}$/.test(v); }); }); });
+    if (excelRisk) $('copied').textContent = 'Has values like 007 or long numbers: format the target cells as Text before pasting, or Excel changes them.';
+    r.notes.forEach(function (n) { notes.appendChild(el('li', null, n)); });
+    if (r.rows.length > MAX_SHOWN) notes.appendChild(el('li', null, 'Showing the first ' + MAX_SHOWN + ' of ' + r.rows.length + ' lines; Copy and Download include all of them.'));
+    fillTable(tbl, r);
+    (r.steps || []).forEach(function (x) {
+      var b = el('div', { class: 'stepblock' });
+      b.appendChild(el('h4', null, 'Step ' + x.stepNo + ': ' + x.title));
+      var ul = el('ul', { class: 'notes' }); x.notes.forEach(function (n) { ul.appendChild(el('li', null, n)); });
+      if (x.rows.length > MAX_SHOWN) ul.appendChild(el('li', null, 'Showing the first ' + MAX_SHOWN + ' of ' + x.rows.length + ' lines; Copy and Download include all of them.'));
+      b.appendChild(ul);
+      if (x.text) { var t = el('textarea', { readonly: 'readonly', wrap: 'off', spellcheck: 'false' }); t.value = x.text; t.style.width = '100%'; t.style.minHeight = '90px'; b.appendChild(t); }
+      var w = el('div', { class: 'tablewrap' }), tb2 = el('table'); fillTable(tb2, x); w.appendChild(tb2); b.appendChild(w);
+      stepsBox.appendChild(b);
+    });
+  }
+
+  function fillTable(tbl, r) {
+    var thead = el('thead'), tr = el('tr');
+    r.columns.forEach(function (c) { tr.appendChild(el('th', null, c)); });
+    thead.appendChild(tr); tbl.appendChild(thead);
+    var tb = el('tbody'), shown = r.rows.slice(0, MAX_SHOWN);
+    var numCol = r.columns.map(function (c, j) {
+      var any = false;
+      return shown.every(function (row) { var v = row[j]; if (v === '' || v == null) return true; any = true; return /^-?\d[\d,]*(\.\d+)?%?$|^<0\.1%$/.test(v); }) && any;
+    });
+    shown.forEach(function (row) {
+      var t = el('tr');
+      row.forEach(function (v, j) { var td = el('td', numCol[j] ? { class: 'num' } : null, v); t.appendChild(td); });
+      tb.appendChild(t);
+    });
+    if (!r.rows.length) { var t0 = el('tr'), td0 = el('td', { colspan: String(r.columns.length) }, 'Nothing to show.'); t0.appendChild(td0); tb.appendChild(t0); }
+    tbl.appendChild(tb);
+  }
+
+  function copyResult() {
+    if (!lastResult) return;
+    var text = lastResult.steps ? [P.toTsv(lastResult)].concat(lastResult.steps.map(function (x) { return 'Step ' + x.stepNo + ': ' + x.title + '\r\n' + (x.text || P.toTsv(x)); })).join('\r\n\r\n') : lastResult.text || P.toTsv(lastResult), done = function () { $('copied').textContent = lastResult.text ? 'Copied.' : 'Copied. Paste it into Excel.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() {
+      var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { $('copied').textContent = 'Copy failed; select the table and copy it.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function downloadResult() {
+    if (!lastResult) return;
+    var esc = function (v) { v = String(v == null ? '' : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var csvOf = function (x) { return [x.columns.map(esc).join(',')].concat(x.rows.map(function (r) { return r.map(esc).join(','); })); };
+    var lines = csvOf(lastResult);
+    (lastResult.steps || []).forEach(function (x) { lines = lines.concat(['', esc('Step ' + x.stepNo + ': ' + x.title)], csvOf(x)); });
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = el('a', { download: (lastResult.title.replace(/[^\w -]+/g, '').trim() || 'result') + '.csv' });
+    a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  var timers = {};
+  function debounced(which) { clearTimeout(timers[which]); timers[which] = setTimeout(function () { load(which); }, 250); }
+
+  $('inA').addEventListener('input', function () { debounced('A'); });
+  $('inB').addEventListener('input', function () { debounced('B'); });
+  $('hdr').addEventListener('change', function () { load('A'); load('B'); });
+  $('fileA').addEventListener('click', function () { $('fileAIn').click(); });
+  $('fileB').addEventListener('click', function () { $('fileBIn').click(); });
+  $('fileAIn').addEventListener('change', function () { readFile(this, 'A'); });
+  $('clearA').addEventListener('click', function () { clearTable('A'); });
+  $('clearB').addEventListener('click', function () { clearTable('B'); });
+  $('fileBIn').addEventListener('change', function () { readFile(this, 'B'); });
+  $('run').addEventListener('click', run);
+  $('copy').addEventListener('click', copyResult);
+  $('download').addEventListener('click', downloadResult);
+  $('sampleSections').addEventListener('click', function () { $('inA').value = SampleData.sections; $('inB').value = ''; load('A'); load('B'); current = 'profile'; renderPresets(); renderOpts(); run(); });
+  $('sampleCompare').addEventListener('click', function () { $('inA').value = SampleData.sections; $('inB').value = SampleData.sectionsUpdated; load('A'); load('B'); current = 'compare'; renderPresets(); renderOpts(); var s = $('oKeys'); s.options[0].selected = true; s.options[1].selected = true; run(); });
+  $('sampleRoster').addEventListener('click', function () { $('inA').value = SampleData.roster; $('inB').value = ''; load('A'); load('B'); current = 'share'; renderPresets(); renderOpts(); });
+
+  function sample(a, b, preset, after) {
+    $('inA').value = a; $('inB').value = b || ''; load('A'); load('B'); current = preset; renderPresets(); renderOpts();
+    if (after) after(); run();
+  }
+  function pickOpt(id, values) { var s = $(id); Array.from(s.options).forEach(function (o) { o.selected = values.indexOf(o.value) >= 0; }); }
+  $('sampleJoin').addEventListener('click', function () { sample(SampleData.sections, SampleData.rooms, 'join', function () { pickOpt('oKeysA', ['Room']); pickOpt('oKeysB', ['Room']); }); });
+  $('sampleList').addEventListener('click', function () { sample(SampleData.sections, SampleData.campusList, 'vslist', function () { $('oCol').value = 'Campus'; }); });
+  $('sampleLog').addEventListener('click', function () { sample(SampleData.jobLog, '', 'digest'); });
+  $('sampleScores').addEventListener('click', function () { rulesText = SampleData.scoreRules; sample(SampleData.scores, '', 'rules'); });
+
+  // ---------- recipes ----------
+  var STORE = 'tablePresets.recipes.v1', draft = [], deleteArmed = null;
+  // Saved recipes this version cannot read are kept as they were stored, and written back with every save.
+  var unreadable = [];
+  function loadRecipes() {
+    var raw;
+    try { raw = localStorage.getItem(STORE); } catch (e) { msg('This browser did not let the page read its saved recipes.'); return []; }
+    if (!raw) { unreadable = []; return []; }
+    try {
+      var got = P.readSavedRecipes(raw);
+      unreadable = got.unreadable.map(function (x) { return x.raw; });
+      if (got.unreadable.length) msg('Kept but not shown, because this version cannot read them: ' + got.unreadable.map(function (x) { return x.name + ' (' + x.error + ')'; }).join('; '));
+      return got.recipes;
+    } catch (e) {
+      // Not JSON at all: keep a copy before anything is saved over it.
+      try { localStorage.setItem(STORE + '.unreadable', raw); } catch (e2) { /* nothing more to do */ }
+      unreadable = [];
+      msg('Saved recipes could not be read; a copy was kept in this browser under "' + STORE + '.unreadable".');
+      return [];
+    }
+  }
+  function saveRecipes(list) {
+    try {
+      var out = JSON.parse(P.exportRecipes(list));
+      out.recipes = out.recipes.concat(unreadable);
+      localStorage.setItem(STORE, JSON.stringify(out, null, 2)); return true;
+    }
+    catch (e) { msg('This browser did not let the page save (' + e.message + '). Use Export to keep the recipe in a file.'); return false; }
+  }
+  function msg(t) { $('recipeMsg').textContent = t || ''; }
+  function renderRecipeList(pick) {
+    var s = $('recipeList'), list = loadRecipes(); s.textContent = '';
+    if (!list.length) s.appendChild(el('option', { value: '' }, '(no saved recipes)'));
+    list.forEach(function (r) { s.appendChild(el('option', { value: r.name }, r.name + ' (' + r.steps.length + ' steps)')); });
+    if (pick) s.value = pick;
+    showPickedNote();
+    $('recipeRun').disabled = $('recipeExport').disabled = $('recipeDelete').disabled = !list.length;
+    deleteArmed = null; $('recipeDelete').textContent = 'Delete';
+  }
+  function renderDraft() {
+    var ol = $('draftSteps'); ol.textContent = '';
+    $('draftEmpty').hidden = draft.length > 0;
+    draft.forEach(function (st, i) {
+      var li = el('li', null, P.describeStep(st));
+      var x = el('button', { type: 'button', title: 'Remove this step' }, 'Remove');
+      x.addEventListener('click', function () { draft.splice(i, 1); renderDraft(); });
+      li.appendChild(x); ol.appendChild(li);
+    });
+  }
+  function download(name, text) {
+    var a = el('a', { download: name }); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+  $('addStep').addEventListener('click', function () {
+    if (!A) { msg('Paste or open Table A first.'); return; }
+    try { var st = readStep(); P.runStep(st, A, B, $('inA').value); draft.push(st); renderDraft(); msg('Step added: ' + P.describeStep(st)); }
+    catch (e) { msg('Not added: ' + e.message); }
+  });
+  $('recipeClear').addEventListener('click', function () { draft = []; renderDraft(); msg(''); });
+  $('recipeSave').addEventListener('click', function () {
+    try {
+      var r = P.makeRecipe($('recipeName').value, A, draft, $('recipeNoteIn').value), list = loadRecipes().filter(function (x) { return x.name !== r.name; });
+      list.push(r); list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (saveRecipes(list)) { renderRecipeList(r.name); draft = []; $('recipeNoteIn').value = ''; renderDraft(); msg('Saved "' + r.name + '" in this browser. Export it to keep a copy or give it to someone.'); }
+    } catch (e) { msg(e.message); }
+  });
+  function pickedRecipe() { var n = $('recipeList').value; return loadRecipes().filter(function (x) { return x.name === n; })[0]; }
+  // The note travels with the recipe: shown as soon as the recipe is picked, before anything runs.
+  function showPickedNote() {
+    var r = pickedRecipe(), box = $('recipeNoteShow');
+    box.textContent = r && r.note ? 'Note from the recipe: ' + r.note : '';
+    box.hidden = !(r && r.note);
+  }
+  $('recipeList').addEventListener('change', showPickedNote);
+  $('recipeRun').addEventListener('click', function () {
+    var r = pickedRecipe(); if (!r) return;
+    if (!A) { show({ error: 'Paste or open Table A first.' }); return; }
+    resultUsedB = r.steps.some(function (s) { return NEEDS_B[s.preset]; });
+    try { show(P.runRecipe(r, A, B, $('inA').value)); } catch (e) { show({ error: e.message }); }
+  });
+  $('recipeExport').addEventListener('click', function () {
+    var r = pickedRecipe(); if (!r) return;
+    download((r.name.replace(/[^\w -]+/g, '').trim() || 'recipe') + '.recipe.json', P.exportRecipes([r]));
+  });
+  $('recipeImport').addEventListener('click', function () { $('recipeImportIn').click(); });
+  $('recipeImportIn').addEventListener('change', function () {
+    var f = this.files && this.files[0], input = this; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var got = P.parseRecipes(rd.result), names = got.map(function (x) { return x.name; });
+        var before = loadRecipes(), replaced = before.filter(function (x) { return names.indexOf(x.name) >= 0; }).length;
+        var list = before.filter(function (x) { return names.indexOf(x.name) < 0; }).concat(got);
+        list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        if (saveRecipes(list)) { renderRecipeList(names[0]); msg('Imported ' + names.length + ' recipe(s): ' + names.join(', ') + '.' + (replaced ? ' ' + replaced + ' saved recipe(s) with the same name replaced.' : '')); }
+      } catch (e) { msg('Not imported: ' + e.message); }
+    };
+    rd.readAsText(f); input.value = '';
+  });
+  // Two clicks instead of a confirm dialog.
+  $('recipeDelete').addEventListener('click', function () {
+    var n = $('recipeList').value; if (!n) return;
+    if (deleteArmed !== n) { deleteArmed = n; this.textContent = 'Click again to delete "' + n + '"'; return; }
+    if (saveRecipes(loadRecipes().filter(function (x) { return x.name !== n; }))) { renderRecipeList(); msg('Deleted "' + n + '" from this browser.'); }
+  });
+  $('recipeList').addEventListener('change', function () { deleteArmed = null; $('recipeDelete').textContent = 'Delete'; });
+
+  renderPresets(); renderOpts(); renderRecipeList(); renderDraft();
+})();
+</script>
+</body>
+</html>

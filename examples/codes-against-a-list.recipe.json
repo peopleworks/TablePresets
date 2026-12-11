@@ -1,0 +1,31 @@
+{
+  "kind": "TablePresets recipes",
+  "recipes": [
+    {
+      "name": "Campus codes against the list",
+      "note": "Table A is the file, Table B the list of valid campuses. Shows values missing from the list, near misses (spaces, case) and list entries never used.",
+      "columns": [
+        "Term",
+        "CRN",
+        "Dept",
+        "Course",
+        "Campus",
+        "Mode",
+        "Status",
+        "Capacity",
+        "Enrolled",
+        "Start Date",
+        "Room"
+      ],
+      "steps": [
+        {
+          "preset": "vslist",
+          "column": "Campus",
+          "listColumn": "Campus",
+          "ignoreCase": false
+        }
+      ],
+      "version": 1
+    }
+  ]
+}

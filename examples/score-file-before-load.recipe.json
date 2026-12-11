@@ -1,0 +1,46 @@
+{
+  "kind": "TablePresets recipes",
+  "recipes": [
+    {
+      "name": "Score file before the load",
+      "note": "Run this on the score file before it is loaded. The rules step shows breaking values as shapes (9 = digit, A = letter), not as the values. The last step lists the Ref values that repeat.",
+      "columns": [
+        "Ref",
+        "Test Date",
+        "English",
+        "Math",
+        "Reading",
+        "Science",
+        "Composite",
+        "Sum",
+        "Test Loc"
+      ],
+      "steps": [
+        {
+          "preset": "rules",
+          "rules": "# Invented rules for the invented scores.\nRef: required; unique; pattern ^T\\d{4}$\nTest Date: required; digits; length 6; pattern ^(0[1-9]|1[0-2])\\d{4}$\nEnglish: required; digits; length 1-2; between 1 36\nMath: required; digits; length 1-2; between 1 36\nReading: required; digits; length 1-2; between 1 36\nScience: ignore --; digits; between 1 36\nComposite: required; between 1 36\nSum: ignore ---; digits; length 2-3\nTest Loc: in ST, DT, I, R, RP",
+          "showValues": false
+        },
+        {
+          "preset": "shapes",
+          "columns": [
+            "Science",
+            "Sum",
+            "Test Loc"
+          ],
+          "top": 8,
+          "keepCase": false,
+          "collapseLetters": false
+        },
+        {
+          "preset": "duplicates",
+          "keys": [
+            "Ref"
+          ],
+          "ignoreCase": false
+        }
+      ],
+      "version": 1
+    }
+  ]
+}

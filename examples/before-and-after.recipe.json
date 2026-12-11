@@ -1,0 +1,32 @@
+{
+  "kind": "TablePresets recipes",
+  "recipes": [
+    {
+      "name": "Before and after",
+      "note": "Table A is the older copy, Table B the newer one. Shows keys only in one copy and which columns changed.",
+      "columns": [
+        "Term",
+        "CRN",
+        "Dept",
+        "Course",
+        "Campus",
+        "Mode",
+        "Status",
+        "Capacity",
+        "Enrolled",
+        "Start Date",
+        "Room"
+      ],
+      "steps": [
+        {
+          "preset": "compare",
+          "keys": [
+            "Term",
+            "CRN"
+          ]
+        }
+      ],
+      "version": 1
+    }
+  ]
+}
