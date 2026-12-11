@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Table Presets: look at a table from every angle, with no AI and no upload</title>
+<meta name="description" content="Free, open-source page that checks a table with one click: duplicates, blanks, dirty data, totals, two versions compared. Shareable recipes. No AI, no upload. Página gratuita y open source para revisar una tabla con un clic, sin IA y sin subir datos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7490' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9h18M3 14h18M9 9v11'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Table Presets">
+<meta property="og:description" content="Look at a table from every angle with one click. Share the analysis, not the data. No AI, no upload.">
+<meta property="og:url" content="https://peopleworks.github.io/TablePresets/about.html">
+<meta property="og:image" content="https://peopleworks.github.io/TablePresets/assets/result-bars.png">
+<style>
+:root{
+  --bg:#F5F8FB;--panel:#FFFFFF;--panel2:#F1F5FA;--raise:#EAF0F6;--line:#DEE7F0;--line2:#C8D5E4;
+  --tx:#0F1B2E;--mu:#55657C;--dim:#8796AB;--ac:#0E7490;--ac2:#0369A1;--acBg:#E4F4F9;--acLine:#A5DCE8;
+  --am:#92400E;--amBg:#FDF3DC;--amLine:#E5C489;--gr:#15803D;--bar:#0891B2;
+  --mono:"Cascadia Mono",Consolas,monospace;--sans:"Segoe UI",Roboto,Arial,sans-serif;--wrap:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+[data-lang="es"] .en{display:none}
+[data-lang="en"] .es{display:none}
+a{color:var(--ac2);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.92em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+svg.s{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brand svg{width:24px;height:24px;color:var(--ac)}
+.brand b{font-size:19px;letter-spacing:-.2px;white-space:nowrap}
+.tag{font:12px/1 var(--mono);color:var(--gr);border:1px solid #BFE5CB;background:#E7F6ED;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line2);border-radius:20px;overflow:hidden;background:var(--panel2)}
+.seg button{font:600 12px/1 var(--sans);letter-spacing:.6px;color:var(--mu);background:none;border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ac);color:#fff}
+.ghost{display:inline-flex;align-items:center;gap:7px;font:600 13px/1 var(--sans);color:var(--mu);border:1px solid var(--line2);background:var(--panel);padding:8px 13px;border-radius:20px}
+.ghost:hover{color:var(--tx);border-color:var(--dim);text-decoration:none}
+nav.jump{border-top:1px solid var(--line);overflow-x:auto}
+nav.jump ul{display:flex;gap:4px;list-style:none;margin:0;padding:8px 0;white-space:nowrap}
+nav.jump a{font:12.5px var(--mono);color:var(--mu);padding:6px 11px;border-radius:7px;display:block}
+nav.jump a:hover{background:var(--raise);color:var(--tx);text-decoration:none}
+@media(max-width:600px){.tag{display:none}.ghost span{display:none}}
+
+.hero{border-bottom:1px solid var(--line);background:radial-gradient(900px 280px at 10% -30%,rgba(8,145,178,.12),transparent 70%),radial-gradient(700px 260px at 90% -40%,rgba(3,105,161,.10),transparent 70%)}
+.hero .wrap{padding-top:46px;padding-bottom:46px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:center}
+@media(max-width:940px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:30px}}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--mu);margin:0 0 14px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:0 0 16px;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--ac)}
+.lead{color:var(--mu);max-width:56ch;margin:0 0 24px;font-size:17.5px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.btn{display:inline-flex;align-items:center;gap:9px;font:600 14.5px/1 var(--sans);padding:12px 17px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--tx)}
+.btn:hover{text-decoration:none;border-color:var(--dim)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--mu)}
+.facts li{display:flex;align-items:center;gap:7px}
+.facts svg{color:var(--gr)}
+
+.shot{margin:0;border:1px solid var(--line2);border-radius:14px;background:var(--panel);box-shadow:0 22px 48px -28px rgba(15,27,46,.45);overflow:hidden}
+.shot-bar{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.shot-bar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.shot-bar span{font:12px/1 var(--mono);color:var(--mu);margin-left:6px}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{padding:10px 14px 12px;color:var(--mu);font-size:13px;border-top:1px solid var(--line)}
+
+main{padding:4px 0 24px}
+section{margin:50px 0 0}
+.head{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.head .n{font:12px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+h2{font-size:24px;margin:0;letter-spacing:-.3px}
+.sub{color:var(--mu);margin:0 0 20px 46px;font-size:15px;max-width:74ch}
+@media(max-width:640px){.sub{margin-left:0}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.card h3{margin:0 0 6px;font-size:15.5px;display:flex;align-items:center;gap:9px}
+.card h3 svg{color:var(--ac)}
+.card p{margin:0;color:var(--mu);font-size:14.5px}
+.card ul{margin:0;padding-left:18px;color:var(--mu);font-size:14.5px}
+.card li{margin-bottom:5px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.group{font:600 12px/1 var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--mu);margin:22px 0 10px}
+.group:first-of-type{margin-top:0}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.plist li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:14px;color:var(--mu)}
+.plist b{color:var(--tx);display:block;font-size:14.5px}
+.plist li.new{border-color:var(--acLine)}
+.pill{font:600 10.5px/1 var(--mono);color:var(--ac2);border:1px solid var(--acLine);background:var(--acBg);padding:3px 7px;border-radius:20px;margin-left:6px;vertical-align:2px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--raise);color:var(--mu);font:700 11.5px/1.4 var(--sans);letter-spacing:1px;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td{color:var(--mu)}
+td b{color:var(--tx)}
+
+ol.steps{counter-reset:s;list-style:none;margin:4px 0 0;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 12px 38px;color:var(--mu);font-size:14.5px}
+ol.steps>li:last-child{padding-bottom:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:25px;height:25px;border-radius:7px;border:1px solid var(--acLine);background:var(--acBg);color:var(--ac2);font:600 12px/23px var(--mono);text-align:center}
+ol.steps b{color:var(--tx)}
+.two{display:grid;gap:22px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
+@media(max-width:940px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{margin-top:14px;border:1px solid var(--amLine);background:var(--amBg);color:var(--am);border-radius:10px;padding:11px 14px;font-size:14px}
+pre.prompt{margin:10px 0 0;background:#0F1B2E;color:#CFE0F5;border-radius:10px;padding:14px 15px;font:13px/1.65 var(--mono);white-space:pre-wrap;overflow:auto}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:22px 0 34px;color:var(--mu);font-size:13.5px}
+footer .wrap{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-right:auto}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.9a10 10 0 015.2-2.7M13.8 10.2A10 10 0 0119 12.9M2 9.3a14 14 0 015.5-3M12 5a14 14 0 0110 4.3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 8v8M18 11c0 4-6 3-11 6"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap top">
+    <div class="brand"><svg class="s" aria-hidden="true"><use href="#i-table"/></svg><b>Table Presets</b>
+      <span class="tag"><span class="en">No AI. No upload.</span><span class="es">Sin IA. Sin subir datos.</span></span></div>
+    <div class="seg" role="group" aria-label="Language / Idioma">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="es" aria-pressed="false">ES</button>
+    </div>
+    <a class="ghost" href="https://github.com/peopleworks/TablePresets" aria-label="GitHub"><svg class="s" aria-hidden="true"><use href="#i-git"/></svg><span>GitHub</span></a>
+    <a class="ghost" href="index.html" aria-label="Open the tool / Abrir la herramienta"><svg class="s" aria-hidden="true"><use href="#i-table"/></svg><span class="en">Open the tool</span><span class="es">Abrir la herramienta</span></a>
+  </div>
+  <nav class="jump wrap" aria-label="Sections"><ul>
+    <li><a href="#why"><span class="en">Why</span><span class="es">Por qué</span></a></li>
+    <li><a href="#presets">Presets</a></li>
+    <li><a href="#recipes"><span class="en">Recipes</span><span class="es">Recetas</span></a></li>
+    <li><a href="#ai"><span class="en">With your AI</span><span class="es">Con tu IA</span></a></li>
+    <li><a href="#privacy"><span class="en">Privacy</span><span class="es">Privacidad</span></a></li>
+    <li><a href="#get"><span class="en">Get it</span><span class="es">Obtenerlo</span></a></li>
+  </ul></nav>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker"><span class="en">Free and open source, MIT</span><span class="es">Gratis y open source, MIT</span></p>
+      <h1><span class="en">Look at a table from <em>every angle</em>, with one click.</span><span class="es">Mira una tabla desde <em>todos los ángulos</em>, con un clic.</span></h1>
+      <p class="lead"><span class="en">Paste cells from Excel or open a CSV, pick a preset, and copy the result back. Duplicates, blanks, dirty data, totals, two versions compared. One HTML page: nothing to install, no AI, and nothing leaves your computer.</span><span class="es">Pega celdas de Excel o abre un CSV, elige un preset y copia el resultado de vuelta. Duplicados, vacíos, datos sucios, totales, dos versiones comparadas. Una sola página HTML: nada que instalar, sin IA, y nada sale de tu computadora.</span></p>
+      <div class="cta">
+        <a class="btn pri" href="index.html"><svg class="s" aria-hidden="true"><use href="#i-table"/></svg><span class="en">Open Table Presets</span><span class="es">Abrir Table Presets</span></a>
+        <a class="btn" href="https://github.com/peopleworks/TablePresets/archive/refs/heads/main.zip"><svg class="s" aria-hidden="true"><use href="#i-offline"/></svg><span class="en">Download for offline use</span><span class="es">Descargar para usar sin internet</span></a>
+      </div>
+      <ul class="facts">
+        <li><svg class="s" aria-hidden="true"><use href="#i-check"/></svg><span class="en">17 presets</span><span class="es">17 presets</span></li>
+        <li><svg class="s" aria-hidden="true"><use href="#i-check"/></svg><span class="en">No account</span><span class="es">Sin cuenta</span></li>
+        <li><svg class="s" aria-hidden="true"><use href="#i-check"/></svg><span class="en">Works offline</span><span class="es">Funciona sin internet</span></li>
+        <li><svg class="s" aria-hidden="true"><use href="#i-check"/></svg><span class="en">Shareable recipes</span><span class="es">Recetas para compartir</span></li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <div class="shot-bar"><i></i><i></i><i></i><span>Table Presets</span></div>
+      <img src="assets/result-bars.png" width="1206" height="857" alt="Table Presets result: Totals of Enrolled by Campus, with a small bar beside each sum and two total lines, made from invented course sections.">
+      <figcaption><span class="en">Totals by group on invented course sections: each class counted once per campus, a bar beside each sum, and the lines to tie out.</span><span class="es">Totals by group sobre secciones inventadas: cada clase contada una vez por campus, una barra junto a cada suma y las líneas para cuadrar.</span></figcaption>
+    </figure>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="why">
+  <div class="head"><span class="n">01</span><h2><span class="en">Why it exists</span><span class="es">Por qué existe</span></h2></div>
+  <p class="sub"><span class="en">A file arrives, and before using it you check the same things every time. Excel can answer each question, but it takes many steps and the steps are not saved. AI chat tools can answer them too, but you have to upload the data, and often the data is exactly what should not be uploaded.</span><span class="es">Llega un archivo y, antes de usarlo, revisas lo mismo de siempre. Excel responde cada pregunta, pero son muchos pasos y no quedan guardados. Las herramientas de chat con IA también responden, pero hay que subirles los datos, y muchas veces los datos son justo lo que no se debe subir.</span></p>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="en">You want to know</span><span class="es">Quieres saber</span></th><th><span class="en">By hand in Excel</span><span class="es">A mano en Excel</span></th><th>Table Presets</th></tr></thead>
+    <tbody>
+      <tr><td><span class="en">Which keys appear more than once</span><span class="es">Qué claves aparecen más de una vez</span></td><td><span class="en">COUNTIF column, filter, sort</span><span class="es">Columna con CONTAR.SI, filtrar, ordenar</span></td><td><b>Duplicates</b>, <span class="en">with sheet row numbers</span><span class="es">con números de fila</span></td></tr>
+      <tr><td><span class="en">Which values are the same thing written two ways</span><span class="es">Qué valores son lo mismo escrito de dos formas</span></td><td><span class="en">Eyes and luck</span><span class="es">A ojo y con suerte</span></td><td><b>Dirty data</b>: <span class="en">spaces, case, hidden characters, lost leading zeros</span><span class="es">espacios, mayúsculas, caracteres ocultos, ceros perdidos</span></td></tr>
+      <tr><td><span class="en">Which rows have more enrolled than seats</span><span class="es">Qué filas tienen más inscritos que cupos</span></td><td><span class="en">A helper column with IF, then filter</span><span class="es">Una columna auxiliar con SI, y filtrar</span></td><td><b>Compare two columns</b>: Enrolled &gt; Capacity</td></tr>
+      <tr><td><span class="en">What changed between two versions of a file</span><span class="es">Qué cambió entre dos versiones de un archivo</span></td><td><span class="en">VLOOKUP both ways</span><span class="es">BUSCARV en ambos sentidos</span></td><td><b>Compare A and B</b></td></tr>
+      <tr><td><span class="en">Counts you can send without the rows</span><span class="es">Conteos que puedes enviar sin las filas</span></td><td><span class="en">Pivot table, then delete details</span><span class="es">Tabla dinámica y borrar el detalle</span></td><td><b>Counts only, to share</b></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="presets">
+  <div class="head"><span class="n">02</span><h2>Presets</h2></div>
+  <p class="sub"><span class="en">Each preset is one question, one click. Counts and sums show a small bar beside each number; the number stays in the cell, and Copy and Download carry the numbers only.</span><span class="es">Cada preset es una pregunta, un clic. Los conteos y sumas muestran una barra pequeña junto a cada número; el número sigue en la celda, y Copy y Download llevan solo los números.</span></p>
+  <p class="group"><span class="en">One table</span><span class="es">Una tabla</span></p>
+  <ul class="plist">
+    <li><b>Profile</b><span class="en">Each column: type, blanks, distinct values, min and max.</span><span class="es">Cada columna: tipo, vacíos, valores distintos, mínimo y máximo.</span></li>
+    <li><b>Blanks</b><span class="en">Which columns are incomplete.</span><span class="es">Qué columnas están incompletas.</span></li>
+    <li><b>Counts</b><span class="en">Rows per value of one column.</span><span class="es">Filas por cada valor de una columna.</span></li>
+    <li><b>Duplicates</b><span class="en">Keys that appear more than once.</span><span class="es">Claves que aparecen más de una vez.</span></li>
+    <li><b>Cross-tab</b><span class="en">Counts of one column by another.</span><span class="es">Conteos de una columna contra otra.</span></li>
+    <li><b>Totals by group</b><span class="en">A sum per group, each key counted once, with a tie-out line.</span><span class="es">Una suma por grupo, cada clave una vez, con línea para cuadrar.</span></li>
+    <li class="new"><b>Compare two columns<span class="pill"><span class="en">NEW</span><span class="es">NUEVO</span></span></b><span class="en">Rows where one column is more, less, equal or different from another.</span><span class="es">Filas donde una columna es mayor, menor, igual o distinta de otra.</span></li>
+    <li><b>Dirty data</b><span class="en">Spaces, hidden characters, variants, lost zeros.</span><span class="es">Espacios, caracteres ocultos, variantes, ceros perdidos.</span></li>
+    <li><b>Dates</b><span class="en">Format, range, invalid dates, rows per month.</span><span class="es">Formato, rango, fechas inválidas, filas por mes.</span></li>
+    <li><b>Value shapes</b><span class="en">Values as patterns like 999 or A99, without showing them.</span><span class="es">Valores como patrones tipo 999 o A99, sin mostrarlos.</span></li>
+    <li><b>Rules check</b><span class="en">Rules per column, and the rows that break them.</span><span class="es">Reglas por columna, y las filas que las rompen.</span></li>
+  </ul>
+  <p class="group"><span class="en">Two tables</span><span class="es">Dos tablas</span></p>
+  <ul class="plist">
+    <li><b>Compare A and B</b><span class="en">Rows only in one table, and what changed.</span><span class="es">Filas que están en una sola tabla, y qué cambió.</span></li>
+    <li><b>Join preview</b><span class="en">Matches, rows an inner join drops, fan-out.</span><span class="es">Coincidencias, filas que un inner join pierde, multiplicación.</span></li>
+    <li><b>Values against a list</b><span class="en">Values not in the list, list entries never used.</span><span class="es">Valores fuera de la lista, entradas nunca usadas.</span></li>
+  </ul>
+  <p class="group"><span class="en">SQL and logs</span><span class="es">SQL y logs</span></p>
+  <ul class="plist">
+    <li><b>List to SQL</b><span class="en">A column as Oracle IN lists of 1,000.</span><span class="es">Una columna como listas IN de Oracle de 1,000.</span></li>
+    <li><b>Log digest</b><span class="en">A job log with emails, dates, IDs and numbers masked and repeated lines counted. A reading aid: names and other free text pass through.</span><span class="es">Un log con correos, fechas, IDs y números enmascarados y las líneas repetidas contadas. Una ayuda para leer: los nombres y el texto libre pasan tal cual.</span></li>
+  </ul>
+  <p class="group"><span class="en">Share</span><span class="es">Compartir</span></p>
+  <ul class="plist">
+    <li><b>Counts only, to share</b><span class="en">Picked columns as counts; columns that look like names or IDs left out, small counts folded.</span><span class="es">Columnas elegidas como conteos; las que parecen nombres o IDs quedan fuera, conteos pequeños agrupados.</span></li>
+  </ul>
+</section>
+
+<section id="recipes">
+  <div class="head"><span class="n">03</span><h2><span class="en">Recipes: send the analysis, not the data</span><span class="es">Recetas: envía el análisis, no los datos</span></h2></div>
+  <p class="sub"><span class="en">A recipe is a list of presets with their options, saved by name, with a note for whoever runs it. It is a small file, and it never holds the table's rows.</span><span class="es">Una receta es una lista de presets con sus opciones, guardada con un nombre, con una nota para quien la corra. Es un archivo pequeño y nunca guarda las filas de la tabla.</span></p>
+  <div class="two">
+    <div class="card">
+      <ol class="steps">
+        <li><span class="en">You build the recipe once, on invented data or your own copy, and write a note: <b>"Run this on the sections export and send me only the result."</b></span><span class="es">Armas la receta una vez, con datos inventados o tu propia copia, y escribes una nota: <b>"Corre esto sobre la exportación de secciones y envíame solo el resultado."</b></span></li>
+        <li><span class="en">You press <b>Export</b> and send the <code>.recipe.json</code> file, not a request for the data.</span><span class="es">Pulsas <b>Export</b> y envías el archivo <code>.recipe.json</code>, no una petición de datos.</span></li>
+        <li><span class="en">The person with the data opens the page, imports the recipe, opens their file and presses <b>Run recipe</b>.</span><span class="es">Quien tiene los datos abre la página, importa la receta, abre su archivo y pulsa <b>Run recipe</b>.</span></li>
+        <li><span class="en">They send back the result, not the file.</span><span class="es">Te devuelve el resultado, no el archivo.</span></li>
+      </ol>
+      <p class="note"><span class="en">A result is made from the rows, and many presets show values: repeated keys, group names, minimum and maximum. For a result without rows or identities, use Counts only, Value shapes and Rules check, and read it before sending it.</span><span class="es">Un resultado sale de las filas, y muchos presets muestran valores: claves repetidas, nombres de grupos, mínimo y máximo. Para un resultado sin filas ni identidades, usa Counts only, Value shapes y Rules check, y léelo antes de enviarlo.</span></p>
+    </div>
+    <figure class="shot">
+      <div class="shot-bar"><i></i><i></i><i></i><span>weekly-sections-check.recipe.json</span></div>
+      <img src="assets/recipe-run.png" width="1206" height="894" alt="A recipe run on invented course sections: the note from the recipe on top, then six steps in plain English, each with a one-line finding.">
+      <figcaption><span class="en">One of the five example recipes in the repository, run on the invented sections: the note first, then one line per step.</span><span class="es">Una de las cinco recetas de ejemplo del repositorio, corrida sobre las secciones inventadas: primero la nota, luego una línea por paso.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="head"><span class="n">04</span><h2><span class="en">Draft a recipe with the AI you already use</span><span class="es">Escribe una receta con la IA que ya usas</span></h2></div>
+  <p class="sub"><span class="en">The page has no AI inside. If you already pay for an AI assistant, it can write the recipe for you from the column names alone. The rows stay with you.</span><span class="es">La página no tiene IA por dentro. Si ya pagas un asistente de IA, puede escribirte la receta solo con los nombres de las columnas. Las filas se quedan contigo.</span></p>
+  <div class="two">
+    <div class="card">
+      <ol class="steps">
+        <li><span class="en">Copy the <b>header line only</b> of your file. Never paste rows.</span><span class="es">Copia <b>solo la línea de encabezados</b> de tu archivo. Nunca pegues filas.</span></li>
+        <li><span class="en">Give your assistant the prompt from the guide, your columns and your questions.</span><span class="es">Dale a tu asistente el mensaje de la guía, tus columnas y tus preguntas.</span></li>
+        <li><span class="en">Save the answer as <code>.recipe.json</code> and import it. If something is wrong, the page says which step and how to fix it.</span><span class="es">Guarda la respuesta como <code>.recipe.json</code> e impórtala. Si algo está mal, la página dice qué paso y cómo arreglarlo.</span></li>
+        <li><span class="en">Read the steps in plain English before you trust the result.</span><span class="es">Lee los pasos en inglés sencillo antes de confiar en el resultado.</span></li>
+      </ol>
+      <p style="margin-top:12px"><a href="https://github.com/peopleworks/TablePresets/blob/main/RECIPES.md#ask-an-ai-assistant-to-draft-one" class="en">The full prompt and every option, in RECIPES.md</a><a href="https://github.com/peopleworks/TablePresets/blob/main/RECIPES.es.md#pedirle-un-borrador-a-un-asistente-de-ia" class="es">El mensaje completo y cada opción, en RECIPES.es.md</a></p>
+    </div>
+    <div class="card">
+      <h3><svg class="s" aria-hidden="true"><use href="#i-chat"/></svg><span class="en">The start of the prompt</span><span class="es">El inicio del mensaje</span></h3>
+<pre class="prompt">Write a Table Presets recipe (JSON) for a table
+with these columns:
+Term,CRN,Campus,Status,Capacity,Enrolled
+
+What I want to know:
+- which Term + CRN repeat
+- students per campus, each CRN counted once
+- which sections have Enrolled over Capacity</pre>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="head"><span class="n">05</span><h2><span class="en">Privacy</span><span class="es">Privacidad</span></h2></div>
+  <div class="grid">
+    <div class="card"><h3><svg class="s" aria-hidden="true"><use href="#i-shield"/></svg><span class="en">Nothing leaves the computer</span><span class="es">Nada sale de la computadora</span></h3>
+      <p><span class="en">The page's security policy blocks every network connection, and it loads no fonts, libraries or scripts from the web. Open it with the network off and it works the same.</span><span class="es">La política de seguridad de la página bloquea toda conexión de red, y no carga fuentes, librerías ni scripts de la web. Ábrela sin red y funciona igual.</span></p></div>
+    <div class="card"><h3><svg class="s" aria-hidden="true"><use href="#i-code"/></svg><span class="en">No AI inside</span><span class="es">Sin IA por dentro</span></h3>
+      <p><span class="en">Every result comes from plain JavaScript you can read in one file, with 46 tests that run on every change.</span><span class="es">Cada resultado sale de JavaScript simple que puedes leer en un solo archivo, con 46 pruebas que corren en cada cambio.</span></p></div>
+    <div class="card"><h3><svg class="s" aria-hidden="true"><use href="#i-file"/></svg><span class="en">Recipes never hold rows</span><span class="es">Las recetas nunca guardan filas</span></h3>
+      <p><span class="en">A recipe holds column names, options, rules and a note. Results are another matter: Counts only leaves out columns that look like names or IDs, but it cannot tell whether a value identifies a person, so read a result before sharing it.</span><span class="es">Una receta guarda nombres de columnas, opciones, reglas y una nota. Los resultados son otra cosa: Counts only deja fuera las columnas que parecen nombres o IDs, pero no puede saber si un valor identifica a una persona, así que lee el resultado antes de compartirlo.</span></p></div>
+  </div>
+</section>
+
+<section id="get">
+  <div class="head"><span class="n">06</span><h2><span class="en">Get it</span><span class="es">Obtenerlo</span></h2></div>
+  <div class="grid">
+    <div class="card"><h3><svg class="s" aria-hidden="true"><use href="#i-table"/></svg><span class="en">Online</span><span class="es">En línea</span></h3>
+      <p><span class="en">Open <a href="index.html">the tool</a>. It runs in your browser and sends nothing anywhere.</span><span class="es">Abre <a href="index.html">la herramienta</a>. Corre en tu navegador y no envía nada a ningún lado.</span></p></div>
+    <div class="card"><h3><svg class="s" aria-hidden="true"><use href="#i-offline"/></svg><span class="en">Offline</span><span class="es">Sin internet</span></h3>
+      <p><span class="en"><a href="https://github.com/peopleworks/TablePresets/archive/refs/heads/main.zip">Download the ZIP</a>, unzip it, and open <code>index.html</code> in Edge, Chrome or Firefox. No server needed.</span><span class="es"><a href="https://github.com/peopleworks/TablePresets/archive/refs/heads/main.zip">Descarga el ZIP</a>, descomprímelo y abre <code>index.html</code> en Edge, Chrome o Firefox. No necesita servidor.</span></p></div>
+    <div class="card"><h3><svg class="s" aria-hidden="true"><use href="#i-git"/></svg><span class="en">Source</span><span class="es">Código</span></h3>
+      <p><span class="en"><a href="https://github.com/peopleworks/TablePresets">github.com/peopleworks/TablePresets</a>, MIT license. Tests: <code>node --test tests/presets.test.js</code>.</span><span class="es"><a href="https://github.com/peopleworks/TablePresets">github.com/peopleworks/TablePresets</a>, licencia MIT. Pruebas: <code>node --test tests/presets.test.js</code>.</span></p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="sp"><span class="en">Created by Pedro Hernández,</span><span class="es">Creado por Pedro Hernández,</span> <a href="https://peopleworksservices.com">PeopleWorks Services</a></span>
+    <a href="https://github.com/peopleworks/TablePresets/blob/main/README.md">README</a>
+    <a href="https://github.com/peopleworks/TablePresets/blob/main/LICENSE">MIT</a>
+    <a href="index.html"><span class="en">Open the tool</span><span class="es">Abrir la herramienta</span></a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var KEY = 'tablePresets.lang', root = document.documentElement;
+  function set(lang) {
+    root.setAttribute('data-lang', lang); root.setAttribute('lang', lang);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === lang)); });
+    try { localStorage.setItem(KEY, lang); } catch (e) { /* the choice is not kept; the page still works */ }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { saved = null; }
+  set(saved === 'en' || saved === 'es' ? saved : /^es\b/i.test(navigator.language || '') ? 'es' : 'en');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-set-lang')); }); });
+})();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 [![Dependencias](https://img.shields.io/badge/dependencias-cero-1e8a4c)](#estructura-del-repositorio)
 [![Sin IA, sin subir datos](https://img.shields.io/badge/sin_IA-sin_subir_datos-0e7490)](#privacidad)
 
-**[Read in English](README.md)**
+**[Read in English](README.md)** · **[Qué es, en una página](https://peopleworks.github.io/TablePresets/about.html)**
 
 **Mira una tabla desde varios ángulos con un clic.** Pega celdas de Excel o abre un CSV, elige un preset
 (duplicados, vacíos, datos sucios, totales por grupo, comparar dos versiones...) y copia el resultado de vuelta a
@@ -179,6 +179,7 @@ Value shapes, el chequeo de reglas y las recetas se inspiraron en
 
 ```
 index.html                 La página
+about.html                 Presentación de una página, en inglés y español (assets/: sus dos capturas)
 presets.js                 Toda la lógica: presets, recetas, revisiones (sin DOM, sin red)
 sample-data.js             Tablas inventadas para los botones de ejemplo
 examples/                  Cinco recetas que corren sobre las tablas inventadas

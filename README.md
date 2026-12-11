@@ -5,7 +5,7 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-1e8a4c)](#repository-layout)
 [![No AI, no upload](https://img.shields.io/badge/no_AI-no_upload-0e7490)](#privacy)
 
-**[Leer en español](README.es.md)**
+**[Leer en español](README.es.md)** · **[What it is, in one page](https://peopleworks.github.io/TablePresets/about.html)**
 
 **Look at a table from several points of view with one click.** Paste cells from Excel or open a CSV, pick a
 preset (duplicates, blanks, dirty data, totals by group, compare two versions...), and copy the result back into
@@ -168,6 +168,7 @@ Value shapes, the rules check and recipes were inspired by
 
 ```
 index.html                 The page
+about.html                 One-page introduction, English and Spanish (assets/: its two screenshots)
 presets.js                 All the logic: presets, recipes, checks (no DOM, no network)
 sample-data.js             Invented tables for the sample buttons
 examples/                  Five recipes that run on the invented tables

@@ -27,4 +27,4 @@ jobs:
           }"
 
       - name: The page keeps its no-network policy
-        run: grep -q "connect-src 'none'" index.html
+        run: grep -q "connect-src 'none'" index.html && grep -q "connect-src 'none'" about.html

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Table Presets</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7490' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9h18M3 14h18M9 9v11'/%3E%3C/svg%3E">
 <style>
 :root{--bar:#0891B2;--bg:#F5F8FB;--panel:#fff;--panel2:#F1F5FA;--line:#DEE7F0;--line2:#C8D5E4;--tx:#0F1B2E;--mu:#55657C;--ac:#0E7490;--acBg:#E4F4F9;--acLine:#A5DCE8;--am:#92400E;--amBg:#FDF3DC;--amLine:#E5C489;--gr:#15803D;--grBg:#E7F6ED;--mono:"Cascadia Mono",Consolas,monospace;--sans:"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
@@ -13,6 +14,7 @@ header{display:flex;align-items:baseline;gap:14px;padding:14px 22px;border-botto
 header h1{margin:0;font-size:20px}
 header .tag{font-size:12px;color:var(--gr);background:var(--grBg);border:1px solid #A6D9B9;border-radius:10px;padding:1px 9px}
 header .sub{color:var(--mu);font-size:13px}
+header .about{margin-left:auto;font-size:13px;color:var(--ac)}
 main{display:grid;grid-template-columns:380px 1fr;gap:18px;padding:18px 22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 8px}
@@ -73,6 +75,7 @@ td.barcell{white-space:nowrap}
   <h1>Table Presets</h1>
   <span class="tag">Runs in this page only. Nothing is sent.</span>
   <span class="sub">Paste a table from Excel or open a CSV, then pick a preset.</span>
+  <a class="about" href="about.html">How it works / Cómo funciona</a>
 </header>
 <main>
   <section>
