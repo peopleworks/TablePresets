@@ -97,6 +97,7 @@ skips that step and says so.
 | Duplicates (`duplicates`) | `keys` (list of columns, required); `ignoreCase` | `ignoreCase` false |
 | Cross-tab (`crosstab`) | `row` (column, required); `col` (column, required) | |
 | Totals by group (`totals`) | `groups` (list of up to 3 columns); `value` (number column, required); `key` (column counted once per group; not one of the groups) | no groups = one line for the whole table; no key = every row adds |
+| Compare two columns (`rowcompare`) | `left` (column, required); `op` (`>`, `>=`, `<`, `<=`, `=`, `<>`; `!=` and `==` are read as `<>` and `=`); `right` (column, required); `as` (`auto`, `number`, `date`, `text`; text takes only `=` and `<>`) | `as` auto |
 | Dates (`dates`) | `column` (required) | |
 | Value shapes (`shapes`) | `columns` (list; empty = all); `top` (shapes listed per column); `keepCase` (`a` for lower case); `collapseLetters` (a run of letters as `A+`) | `top` 8, others false |
 | Rules check (`rules`) | `rules` (text, see below); `showValues` (true to show breaking values instead of their shapes) | `showValues` false |
@@ -106,9 +107,6 @@ skips that step and says so.
 | List to SQL (`listsql`) | `column` (required); `sqlColumn` (name to write in the SQL); `quote` (`always`, `never`, `auto`); `form` (`in` for IN lists of 1,000, `lines` for one value per line) | `quote` always, `form` in |
 | Log digest (`digest`) | `minCount` (show patterns seen at least this many times); `keywords` (comma-separated; only lines with one of them); `sort` (`count` or `order`); `keepNumbers` (true to leave numbers unmasked) | `minCount` 1, `sort` count |
 | Counts only, to share (`share`) | `columns` (list, required); `minCount` (values seen fewer times are folded) | `minCount` 10 |
-
-No preset compares two columns of the same row yet (for example Enrolled against Capacity). Rules check looks at
-one column at a time.
 
 The "may identify a person" override of **Counts only, to share** is never saved in a recipe. Whoever runs it has
 to tick it on their own screen.
@@ -201,6 +199,7 @@ A recipe holds no rows, but a result is made from the rows, and many presets sho
 - **Compare A and B** shows keys, and the old and new value of each changed column.
 - **Values against a list** shows the values that are not in the list.
 - **Join preview** shows up to 10 example keys with no match.
+- **Compare two columns** shows the sheet row and the two compared values of each row that matches.
 - **Dates** shows the earliest and latest date.
 - **Dirty data** shows sheet row numbers, not values.
 - **Log digest** masks emails, dates, times, IDs and numbers, but not names.
@@ -221,7 +220,7 @@ button, import the recipe, and run it.
 
 | File | Sample button | What it does |
 |---|---|---|
-| `weekly-sections-check.recipe.json` | Course sections | Repeated Term + CRN, dirty data, start dates, students per campus (each CRN once), campus by status |
+| `weekly-sections-check.recipe.json` | Course sections | Repeated Term + CRN, dirty data, start dates, students per campus (each CRN once), campus by status, sections with Enrolled over Capacity |
 | `score-file-before-load.recipe.json` | Invented test scores | Rules check before a load, value shapes of three columns, repeated Ref |
 | `counts-to-share.recipe.json` | Invented roster | Counts of Program, Status and Campus only, small counts folded |
 | `before-and-after.recipe.json` | Sections, before and after | Keys only in one copy, and which columns changed |

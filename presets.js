@@ -870,14 +870,131 @@
     return { title: 'Totals' + (summed ? ' of ' + valueColumn : '') + (groups.length ? ' by ' + groups.join(' + ') : ''), columns: head, rows: rows, notes: notes };
   }
 
+  // Rows where one column compares to another in the same row: Enrolled > Capacity, End Date < Start Date.
+  // Compared as numbers, dates or text; 'auto' reads it from the data (both columns numbers, then both dates).
+  // Text compares only with = and <>, exactly, as Oracle does; values that differ only in spaces or case are counted.
+  // The result lists sheet row numbers and the two values, nothing else from the row.
+  var OPS = { '>': 1, '>=': 1, '<': 1, '<=': 1, '=': 1, '<>': 1 };
+  var OP_ALIASES = { '==': '=', '!=': '<>', '≠': '<>', '≥': '>=', '≤': '<=', 'gt': '>', 'ge': '>=', 'lt': '<', 'le': '<=', 'eq': '=', 'ne': '<>' };
+  function normalizeOp(op) {
+    var o = String(op == null ? '' : op).trim(), a = OP_ALIASES[o.toLowerCase()];
+    if (a) o = a;
+    if (!OPS[o]) throw new Error('Unknown comparison "' + (op == null ? '' : op) + '". Use one of: >, >=, <, <=, =, <>.');
+    return o;
+  }
+  var COMPARE_AS = ['auto', 'number', 'date', 'text'];
+
+  function rowCompare(table, left, op, right, opts) {
+    opts = opts || {};
+    var o = normalizeOp(op), il = colIndex(table, left), ir = colIndex(table, right);
+    if (il === ir) throw new Error('Pick two different columns.');
+    var as = opts.as || 'auto', auto = as === 'auto';
+    if (COMPARE_AS.indexOf(as) < 0) throw new Error('Compare as auto, number, date or text.');
+    if (auto) {
+      var both = 0, nums = 0, dts = 0;
+      table.rows.forEach(function (r) {
+        var a = r[il], b = r[ir];
+        if (isBlank(a) || isBlank(b)) return;
+        both++;
+        if (looksNumber(a) && looksNumber(b)) nums++;
+        else if (dateShape(a) && dateShape(b)) dts++;
+      });
+      // More than half the filled pairs decide; the rows that do not read that way are counted and reported.
+      as = nums * 2 > both ? 'number' : dts * 2 > both ? 'date' : 'text';
+    }
+    if (as === 'text' && o !== '=' && o !== '<>') {
+      throw new Error('These columns compare as text, and text compares only with = or <>. To use ' + o + ', compare as number or date.');
+    }
+    var fmt = as === 'date' ? detectDateFormat(table.rows.map(function (r) { return r[il]; }).concat(table.rows.map(function (r) { return r[ir]; }))) : null;
+    var rows = [], yes = 0, compared = 0, blank = 0, unreadable = 0, looseOnly = 0;
+    table.rows.forEach(function (r, i) {
+      var a = r[il], b = r[ir], x, y, pa, pb;
+      if (isBlank(a) || isBlank(b)) { blank++; return; }
+      if (as === 'number') {
+        if (!looksNumber(a) || !looksNumber(b)) { unreadable++; return; }
+        x = toNumber(a); y = toNumber(b);
+      } else if (as === 'date') {
+        pa = parseDateAs(a, fmt.format); pb = parseDateAs(b, fmt.format);
+        if (!pa || !pb) { unreadable++; return; }
+        x = pa.key; y = pb.key;
+      } else {
+        x = a; y = b;
+        if (a !== b && a.trim().toLowerCase() === b.trim().toLowerCase()) looseOnly++;
+      }
+      compared++;
+      var hit = o === '>' ? x > y : o === '>=' ? x >= y : o === '<' ? x < y : o === '<=' ? x <= y : o === '=' ? x === y : x !== y;
+      if (!hit) return;
+      yes++;
+      var line = [String(i + 2), a, b];
+      if (as === 'number') line.push(String(+(x - y).toFixed(10)));
+      else if (as === 'date') line.push(String(Math.round((Date.UTC(pa.y, pa.m - 1, pa.d) - Date.UTC(pb.y, pb.m - 1, pb.d)) / 86400000)));
+      rows.push(line);
+    });
+    var head = ['Sheet row', left, right];
+    if (as === 'number') head.push(left + ' minus ' + right);
+    else if (as === 'date') head.push('Days from ' + right + ' to ' + left);
+    var notes = [yes + ' of ' + compared + ' compared row(s) have ' + left + ' ' + o + ' ' + right + '.',
+      'Compared as ' + (as === 'number' ? 'numbers' : as === 'date' ? 'dates' : 'text') + (auto ? ' (read from the data).' : '.')];
+    if (blank) notes.push(blank + ' row(s) with a blank in ' + left + ' or ' + right + ' were not compared.');
+    if (unreadable) notes.push(unreadable + ' row(s) where a value does not read as a ' + as + ' were not compared.');
+    if (looseOnly) notes.push(looseOnly + ' row(s) differ only in spaces or case: as text they are different.');
+    if (fmt && fmt.notes) notes = notes.concat(fmt.notes);
+    notes.push('The result shows the sheet row and the two values, nothing else from the row.');
+    return { title: 'Rows where ' + left + ' ' + o + ' ' + right, columns: head, rows: rows, notes: notes };
+  }
+
+  // Where the page may draw inline bars: one count or sum column over a run of rows, scaled to the largest value in
+  // all those rows (not only the rows on screen). No bars when fewer than two rows have a number, when the largest
+  // is 0, or when any value is below zero: a bar grown from one baseline cannot show a negative.
+  function barFor(preset, r) {
+    if (!r || !r.columns || !r.rows) return null;
+    var cols = r.columns, n = r.rows.length, col = -1, from = 0, to = n;
+    switch (preset) {
+      case 'counts': case 'shapes': case 'share': col = cols.indexOf('Count'); break;
+      case 'blanks': col = cols.indexOf('Blank'); break;
+      case 'rules': col = cols.indexOf('Rows breaking'); break;
+      case 'digest': col = cols.indexOf('Times'); break;
+      case 'totals':
+        col = cols.length - 2;
+        r.rows.some(function (x, i) { if (x[0] === 'Total of the groups' || /^Each .+ once, whole table$/.test(x[0])) { to = i; return true; } return false; });
+        break;
+      case 'crosstab': col = cols.length - 1; to = n - 1; break;
+      case 'dates':
+        col = 1; from = -1;
+        r.rows.some(function (x, i) { if (/^Month /.test(x[0])) { from = i; return true; } return false; });
+        if (from < 0) return null;
+        break;
+      default: return null;
+    }
+    if (col < 0) return null;
+    var max = 0, count = 0;
+    for (var i = from; i < to; i++) {
+      var v = r.rows[i][col];
+      if (v == null || !looksNumber(String(v))) continue;
+      var x = toNumber(String(v));
+      if (x < 0) return null;
+      count++;
+      if (x > max) max = x;
+    }
+    if (count < 2 || max <= 0) return null;
+    return { col: col, from: from, to: to, max: max };
+  }
+
   // ---------- recipes ----------
   // A step is { preset, ...options } with column names, never data. A recipe is { name, columns, steps }.
 
   var STEP_NEEDS_B = { compare: 1, join: 1, vslist: 1 };
-  var PRESET_IDS = ['profile', 'blanks', 'counts', 'duplicates', 'crosstab', 'totals', 'dirty', 'dates', 'shapes', 'rules',
+  var PRESET_IDS = ['profile', 'blanks', 'counts', 'duplicates', 'crosstab', 'totals', 'rowcompare', 'dirty', 'dates', 'shapes', 'rules',
     'compare', 'join', 'vslist', 'listsql', 'digest', 'share'];
 
+  // A step's result, with where to draw bars when the preset has a count or sum column.
   function runStep(step, tableA, tableB, rawA) {
+    var res = runPreset(step, tableA, tableB, rawA), bar = barFor((step || {}).preset, res);
+    if (bar) res.bar = bar;
+    return res;
+  }
+
+  function runPreset(step, tableA, tableB, rawA) {
     var s = step || {};
     if (STEP_NEEDS_B[s.preset] && !tableB) throw new Error('Paste or open Table B too.');
     switch (s.preset) {
@@ -887,6 +1004,7 @@
       case 'duplicates': return duplicates(tableA, s.keys, { ignoreCase: !!s.ignoreCase });
       case 'crosstab': return crosstab(tableA, s.row, s.col);
       case 'totals': return totals(tableA, s.groups, s.value, { key: s.key });
+      case 'rowcompare': return rowCompare(tableA, s.left, s.op, s.right, { as: s.as });
       case 'dirty': return dirty(tableA);
       case 'dates': return dates(tableA, s.column);
       case 'shapes': return valueShapes(tableA, { columns: s.columns, top: s.top == null ? 8 : s.top, keepCase: !!s.keepCase, collapseLetters: !!s.collapseLetters });
@@ -912,6 +1030,7 @@
       case 'counts': return 'Count rows per value of ' + s.column + (s.top ? ', top ' + s.top : '') + ic + '.';
       case 'duplicates': return 'Find keys that repeat on ' + joinNames(s.keys) + ic + '.';
       case 'crosstab': return 'Cross-tab ' + s.row + ' by ' + s.col + '.';
+      case 'rowcompare': return 'Rows where ' + s.left + ' ' + s.op + ' ' + s.right + (s.as && s.as !== 'auto' ? ', compared as ' + s.as : '') + '.';
       case 'totals': return (s.value ? 'Sum ' + s.value : 'Count rows') + (s.groups && s.groups.length ? ' by ' + joinNames(s.groups) : '') + (s.key ? ', each ' + s.key + ' once per group' : '') + '.';
       case 'dirty': return 'Look for dirty data in every column.';
       case 'dates': return 'Check the dates in ' + s.column + '.';
@@ -933,7 +1052,7 @@
   // Columns a step names, to find the ones a new file lacks before running.
   function stepColumns(step) {
     var s = step || {}, out = [];
-    ['column', 'row', 'col', 'value', 'key'].forEach(function (k) { if (s[k]) out.push(s[k]); });
+    ['column', 'row', 'col', 'value', 'key', 'left', 'right'].forEach(function (k) { if (s[k]) out.push(s[k]); });
     ['keys', 'keysA', 'columns', 'groups'].forEach(function (k) { if (s[k]) out = out.concat(s[k]); });
     if (s.preset === 'rules') String(s.rules || '').split(/\r?\n/).forEach(function (l) { var t = l.trim(); if (t && t.charAt(0) !== '#' && t.indexOf(':') > 0) out.push(t.slice(0, t.indexOf(':')).trim()); });
     return out;
@@ -950,6 +1069,7 @@
   function makeStep(step) {
     var s = JSON.parse(JSON.stringify(step || {}));
     if (s.preset === 'share') delete s.allowPersonal; // the personal-data override is never saved
+    if (s.preset === 'rowcompare' && s.op != null) s.op = normalizeOp(s.op); // != is stored as <>
     return s;
   }
 
@@ -982,7 +1102,7 @@
   var STEP_OPTIONS = {
     profile: [], blanks: [], dirty: [],
     counts: ['column', 'top', 'ignoreCase'], duplicates: ['keys', 'ignoreCase'], crosstab: ['row', 'col'],
-    totals: ['groups', 'value', 'key'], dates: ['column'], shapes: ['columns', 'top', 'keepCase', 'collapseLetters'],
+    totals: ['groups', 'value', 'key'], rowcompare: ['left', 'op', 'right', 'as'], dates: ['column'], shapes: ['columns', 'top', 'keepCase', 'collapseLetters'],
     rules: ['rules', 'showValues'], compare: ['keys'], join: ['keysA', 'keysB'], vslist: ['column', 'listColumn', 'ignoreCase'],
     listsql: ['column', 'sqlColumn', 'quote', 'form'], digest: ['minCount', 'keywords', 'sort', 'keepNumbers'],
     share: ['columns', 'minCount', 'allowPersonal']
@@ -1002,6 +1122,10 @@
       // AI assistants often nest the options; say how to write them instead of naming "options" as unknown.
       if (s.options && typeof s.options === 'object') throw new Error(where + 'put the options next to "preset", not inside "options". For example: {"preset": "' + s.preset + '"' + Object.keys(s.options).slice(0, 2).map(function (k) { return ', "' + k + '": ...'; }).join('') + '}.');
       if (s.preset === 'totals' && s.key && (s.groups || []).indexOf(s.key) >= 0) throw new Error(where + 'the key column (' + s.key + ') cannot also be one of the groups.');
+      if (s.preset === 'rowcompare') {
+        try { normalizeOp(s.op); } catch (e) { throw new Error(where + e.message); }
+        if (s.as != null && COMPARE_AS.indexOf(s.as) < 0) throw new Error(where + '"as" is one of: ' + COMPARE_AS.join(', ') + '.');
+      }
       var bad = unknownOptions(s);
       if (bad.length) throw new Error('Recipe "' + r.name + '", step ' + (i + 1) + ' (' + s.preset + '): unknown option' + (bad.length > 1 ? 's ' : ' ') + bad.join(', ') + '. It reads: ' + (STEP_OPTIONS[s.preset].join(', ') || 'no options') + '.');
     });
@@ -1074,6 +1198,7 @@
     dirty: dirty, dates: dates, compare: compare, shareCounts: shareCounts, toTsv: toTsv,
     listToSql: listToSql, valuesVsList: valuesVsList, joinPreview: joinPreview, logDigest: logDigest,
     shapeOf: shapeOf, valueShapes: valueShapes, rulesCheck: rulesCheck, draftRules: draftRules,
+    rowCompare: rowCompare, normalizeOp: normalizeOp, barFor: barFor,
     runStep: runStep, describeStep: describeStep, compareLayout: compareLayout, makeRecipe: makeRecipe,
     checkRecipe: checkRecipe, parseRecipes: parseRecipes, readSavedRecipes: readSavedRecipes, exportRecipes: exportRecipes, runRecipe: runRecipe,
     STEP_OPTIONS: STEP_OPTIONS

@@ -98,6 +98,7 @@ Las opciones que no se escriben toman el valor por defecto indicado. Tres preset
 | Duplicates (`duplicates`) | `keys` (lista de columnas, obligatorio); `ignoreCase` | `ignoreCase` false |
 | Cross-tab (`crosstab`) | `row` (columna, obligatorio); `col` (columna, obligatorio) | |
 | Totals by group (`totals`) | `groups` (lista de hasta 3 columnas); `value` (columna numérica, obligatorio); `key` (columna que cuenta una vez por grupo; no puede ser uno de los grupos) | sin grupos = una línea para toda la tabla; sin clave = cada fila suma |
+| Compare two columns (`rowcompare`) | `left` (columna, obligatorio); `op` (`>`, `>=`, `<`, `<=`, `=`, `<>`; `!=` y `==` se leen como `<>` y `=`); `right` (columna, obligatorio); `as` (`auto`, `number`, `date`, `text`; el texto solo acepta `=` y `<>`) | `as` auto |
 | Dates (`dates`) | `column` (obligatorio) | |
 | Value shapes (`shapes`) | `columns` (lista; vacía = todas); `top` (formas por columna); `keepCase` (`a` para minúscula); `collapseLetters` (una serie de letras como `A+`) | `top` 8, lo demás false |
 | Rules check (`rules`) | `rules` (texto, ver abajo); `showValues` (true para mostrar los valores que rompen en vez de su forma) | `showValues` false |
@@ -107,9 +108,6 @@ Las opciones que no se escriben toman el valor por defecto indicado. Tres preset
 | List to SQL (`listsql`) | `column` (obligatorio); `sqlColumn` (nombre a escribir en el SQL); `quote` (`always`, `never`, `auto`); `form` (`in` para listas IN de 1,000, `lines` para un valor por línea) | `quote` always, `form` in |
 | Log digest (`digest`) | `minCount` (mostrar patrones vistos al menos estas veces); `keywords` (separadas por comas; solo líneas con alguna); `sort` (`count` u `order`); `keepNumbers` (true para no enmascarar números) | `minCount` 1, `sort` count |
 | Counts only, to share (`share`) | `columns` (lista, obligatorio); `minCount` (los valores vistos menos veces se agrupan) | `minCount` 10 |
-
-Ningún preset compara todavía dos columnas de la misma fila (por ejemplo Enrolled contra Capacity). Rules check
-revisa una columna a la vez.
 
 La excepción "puede identificar a una persona" de **Counts only, to share** nunca se guarda en una receta. Quien la
 corre tiene que marcarla en su propia pantalla.
@@ -203,6 +201,7 @@ Una receta no guarda filas, pero un resultado sale de las filas, y muchos preset
 - **Compare A and B** muestra claves, y el valor viejo y el nuevo de cada columna cambiada.
 - **Values against a list** muestra los valores que no están en la lista.
 - **Join preview** muestra hasta 10 claves de ejemplo sin coincidencia.
+- **Compare two columns** muestra la fila de la hoja y los dos valores comparados de cada fila que cumple.
 - **Dates** muestra la fecha más antigua y la más reciente.
 - **Dirty data** muestra números de fila, no valores.
 - **Log digest** enmascara correos, fechas, horas, IDs y números, pero no nombres.
@@ -223,7 +222,7 @@ botón de ejemplo, importa la receta y córrela.
 
 | Archivo | Botón de ejemplo | Qué hace |
 |---|---|---|
-| `weekly-sections-check.recipe.json` | Course sections | Term + CRN repetidos, datos sucios, fechas de inicio, estudiantes por campus (cada CRN una vez), campus por estado |
+| `weekly-sections-check.recipe.json` | Course sections | Term + CRN repetidos, datos sucios, fechas de inicio, estudiantes por campus (cada CRN una vez), campus por estado, secciones con Enrolled mayor que Capacity |
 | `score-file-before-load.recipe.json` | Invented test scores | Chequeo de reglas antes de una carga, formas de tres columnas, Ref repetidos |
 | `counts-to-share.recipe.json` | Invented roster | Solo conteos de Program, Status y Campus, conteos pequeños agrupados |
 | `before-and-after.recipe.json` | Sections, before and after | Claves que están en una sola copia, y qué columnas cambiaron |

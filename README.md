@@ -48,6 +48,7 @@ runs only in your browser, and a set of checks can be saved and shared without t
 | Which keys appear more than once | COUNTIF column, filter, sort | **Duplicates**, with sheet row numbers |
 | Which values are the same thing written two ways | Eyes and luck | **Dirty data** finds spaces, case, hidden characters, lost leading zeros |
 | What changed between two versions of a file | VLOOKUP both ways | **Compare A and B**: only in A, only in B, changed columns |
+| Which rows have more enrolled than seats | A helper column with IF, then filter | **Compare two columns**: Enrolled > Capacity, with sheet rows |
 | Whether a join will drop rows | Run it and count | **Join preview**: matches, dropped rows, fan-out, near misses |
 | Counts you can send without the rows | Pivot table, then delete details | **Counts only, to share**: names and IDs withheld, small counts folded |
 
@@ -66,6 +67,10 @@ a computer without internet:
 
 ## Presets
 
+Counts and sums (Counts, Totals by group, Cross-tab totals, Blanks, Dates per month, Value shapes, Rules check,
+Log digest, Counts only) show a small bar beside each number, so the largest groups stand out at a glance. The
+number stays in the cell, and Copy and Download carry the numbers only.
+
 | Preset | What it answers |
 |---|---|
 | Profile | Each column: what it looks like, blanks, distinct values, min and max, leading zeros |
@@ -74,6 +79,7 @@ a computer without internet:
 | Duplicates | Keys (one or more columns) that appear more than once, with sheet row numbers |
 | Cross-tab | Counts of one column by another, with totals |
 | Totals by group | A number summed per group (up to 3 group columns), with a key counted once per group, so a record printed on two rows of the same group adds once. A last line counts each key once in the whole table, for a tie-out |
+| Compare two columns | Rows where one column is greater than, less than, equal to or different from another in the same row (Enrolled > Capacity, an end date before its start date), as numbers, dates or text. Shows the sheet row and the two values |
 | Dirty data | Spaces, hidden characters, the same value written two ways, text in a number column, lost leading zeros |
 | Dates | Format (ISO, M/D/Y, D/M/Y, Oracle DD-MON-YY), range, invalid dates, rows per month |
 | Value shapes | Each value reduced to its shape (9 = digit, A = letter; `007` is `999`, `--` stays `--`), counted per column: lengths, leading zeros, spaces and placeholders without showing values |
@@ -140,7 +146,7 @@ browser (`window.TablePresets`) and in Node (`require('./presets.js')`).
 node --test tests/presets.test.js
 ```
 
-The tests (43, including one on 50,000 rows) cover every preset, recipes, the recipe checks, and each example
+The tests (46, including one on 50,000 rows) cover every preset, recipes, the recipe checks, and each example
 recipe against its invented table. CI runs them on every push.
 
 To add a preset: a function in `presets.js`, its id in `PRESET_IDS`, its options in `STEP_OPTIONS`, a case in
@@ -152,7 +158,7 @@ a test.
 - **Excel add-in**: the same `presets.js` in a task pane that reads the selected range and writes results to a
   new sheet. It can also see what a paste cannot: numbers stored as text, formulas, hidden rows, merged cells.
   Office add-ins must be served over HTTPS, so this step needs a host.
-- **Outliers** (values far from the rest, by quartiles) and small inline bar charts for counts and cross-tabs.
+- **Outliers** (values far from the rest, by quartiles).
 - Fixed-width text reports to columns; effective-dated rows (overlaps, gaps, current row); email lists.
 
 Value shapes, the rules check and recipes were inspired by

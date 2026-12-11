@@ -50,6 +50,7 @@ una; la página corre solo en tu navegador; y un conjunto de revisiones se puede
 | Qué claves aparecen más de una vez | Columna con CONTAR.SI, filtrar, ordenar | **Duplicates**, con números de fila de la hoja |
 | Qué valores son lo mismo escrito de dos formas | A ojo y con suerte | **Dirty data** encuentra espacios, mayúsculas, caracteres ocultos, ceros a la izquierda perdidos |
 | Qué cambió entre dos versiones de un archivo | BUSCARV en ambos sentidos | **Compare A and B**: solo en A, solo en B, columnas cambiadas |
+| Qué filas tienen más inscritos que cupos | Una columna auxiliar con SI, y filtrar | **Compare two columns**: Enrolled > Capacity, con números de fila |
 | Si un join va a perder filas | Correrlo y contar | **Join preview**: coincidencias, filas perdidas, multiplicación, casi coincidencias |
 | Conteos que puedes enviar sin las filas | Tabla dinámica y borrar el detalle | **Counts only, to share**: nombres e IDs fuera, conteos pequeños agrupados |
 
@@ -70,6 +71,10 @@ internet:
 
 ## Presets
 
+Los conteos y sumas (Counts, Totals by group, los totales de Cross-tab, Blanks, Dates por mes, Value shapes, Rules
+check, Log digest, Counts only) muestran una barra pequeña junto a cada número, para ver de un vistazo los grupos
+más grandes. El número sigue en la celda, y Copy y Download llevan solo los números.
+
 | Preset | Qué responde |
 |---|---|
 | Profile | Cada columna: cómo se ve, vacíos, valores distintos, mínimo y máximo, ceros a la izquierda |
@@ -78,6 +83,7 @@ internet:
 | Duplicates | Claves (una o más columnas) que aparecen más de una vez, con números de fila |
 | Cross-tab | Conteos de una columna contra otra, con totales |
 | Totals by group | Un número sumado por grupo (hasta 3 columnas de grupo), con una clave contada una vez por grupo: un registro impreso en dos filas del mismo grupo suma una vez. Una última línea cuenta cada clave una vez en toda la tabla, para cuadrar |
+| Compare two columns | Filas donde una columna es mayor, menor, igual o distinta de otra en la misma fila (Enrolled > Capacity, una fecha de fin antes de la de inicio), como números, fechas o texto. Muestra la fila de la hoja y los dos valores |
 | Dirty data | Espacios, caracteres ocultos, el mismo valor escrito de dos formas, texto en una columna numérica, ceros a la izquierda perdidos |
 | Dates | Formato (ISO, M/D/A, D/M/A, Oracle DD-MON-YY), rango, fechas inválidas, filas por mes |
 | Value shapes | Cada valor reducido a su forma (9 = dígito, A = letra; `007` es `999`, `--` queda `--`), contado por columna: largos, ceros a la izquierda, espacios y marcadores sin mostrar los valores |
@@ -149,7 +155,7 @@ navegador (`window.TablePresets`) y en Node (`require('./presets.js')`).
 node --test tests/presets.test.js
 ```
 
-Las pruebas (43, una de ellas con 50,000 filas) cubren cada preset, las recetas, sus revisiones y cada receta de
+Las pruebas (46, una de ellas con 50,000 filas) cubren cada preset, las recetas, sus revisiones y cada receta de
 ejemplo contra su tabla inventada. CI las corre en cada push.
 
 Para agregar un preset: una función en `presets.js`, su id en `PRESET_IDS`, sus opciones en `STEP_OPTIONS`, un
@@ -162,7 +168,7 @@ RECIPES.md y una prueba.
   resultados en una hoja nueva. Además ve lo que un pegado no ve: números guardados como texto, fórmulas, filas
   ocultas, celdas combinadas. Los complementos de Office deben servirse por HTTPS, así que este paso necesita un
   hosting.
-- **Valores atípicos** (lejos del resto, por cuartiles) y pequeñas barras dentro de los conteos y tablas cruzadas.
+- **Valores atípicos** (lejos del resto, por cuartiles).
 - Reportes de texto de ancho fijo a columnas; filas con fecha efectiva (traslapes, huecos, fila vigente); listas de
   correos.
 

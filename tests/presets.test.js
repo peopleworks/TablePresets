@@ -472,3 +472,47 @@ test('recipe check: options nested in "options" and a totals key used as a group
   const keyGroup = { name: 'AI draft', steps: [{ preset: 'totals', groups: ['Term', 'CRN'], value: 'Enrolled', key: 'CRN' }] };
   assert.throws(() => P.parseRecipes(JSON.stringify(keyGroup)), /the key column \(CRN\) cannot also be one of the groups/);
 });
+
+test('rowCompare: numbers, dates and text, row by row; blanks and unreadable values counted apart', () => {
+  const t = P.parseTable(csv(['Cap,Enr,Start,End,A,B', '30,32,01/10/2027,01/05/2027,x,x', '25,25,01/10/2027,01/20/2027,x,X ', '20,,02/01/2027,02/01/2027,y,z', 'TBD,5,,02/03/2027,q,q']));
+  const n = P.rowCompare(t, 'Enr', '>', 'Cap');
+  assert.deepEqual(n.columns, ['Sheet row', 'Enr', 'Cap', 'Enr minus Cap']);
+  assert.deepEqual(n.rows, [['2', '32', '30', '2']]);
+  assert.equal(n.notes[0], '1 of 2 compared row(s) have Enr > Cap.');
+  assert.ok(n.notes.includes('1 row(s) with a blank in Enr or Cap were not compared.'));
+  assert.ok(n.notes.includes('1 row(s) where a value does not read as a number were not compared.'));
+  const d = P.rowCompare(t, 'End', '<', 'Start');
+  assert.deepEqual(d.rows, [['2', '01/05/2027', '01/10/2027', '-5']]);
+  assert.match(d.notes[1], /dates \(read from the data\)/);
+  const x = P.rowCompare(t, 'A', '!=', 'B');
+  assert.deepEqual(x.rows.map((r) => r[0]), ['3', '4']);
+  assert.ok(x.notes.includes('1 row(s) differ only in spaces or case: as text they are different.'));
+  assert.throws(() => P.rowCompare(t, 'A', '>', 'B'), /text compares only with = or <>/);
+  assert.throws(() => P.rowCompare(t, 'A', '=>', 'B'), /Use one of: >, >=, <, <=, =, <>/);
+  assert.throws(() => P.rowCompare(t, 'A', '=', 'A'), /two different columns/);
+});
+
+test('rowCompare in a recipe: != is read as <>, a bad operator or "as" is refused at import, missing columns skip', () => {
+  const r = P.parseRecipes(JSON.stringify({ name: 'Fill', steps: [{ preset: 'rowcompare', left: 'Enrolled', op: '!=', right: 'Capacity' }] }))[0];
+  assert.equal(r.steps[0].op, '<>');
+  assert.equal(P.describeStep(r.steps[0]), 'Rows where Enrolled <> Capacity.');
+  assert.throws(() => P.parseRecipes(JSON.stringify({ name: 'Bad', steps: [{ preset: 'rowcompare', left: 'A', op: '=>', right: 'B' }] })), /step 1 \(rowcompare\): Unknown comparison "=>"/);
+  assert.throws(() => P.parseRecipes(JSON.stringify({ name: 'Bad', steps: [{ preset: 'rowcompare', left: 'A', op: '>', right: 'B', as: 'money' }] })), /"as" is one of: auto, number, date, text/);
+  const run = P.runRecipe(r, P.parseTable('Enrolled,Seats\n1,2'));
+  assert.equal(run.rows[0][2], 'skipped');
+});
+
+test('bars: count or sum column, total lines left out, scale from every row; none for negatives or a single row', () => {
+  const t = P.parseTable(csv(['G,N,K', 'a,5,1', 'a,7,2', 'b,-3,3', 'c,10,4']));
+  assert.equal(P.runStep({ preset: 'totals', groups: ['G'], value: 'N' }, t).bar, undefined, 'a negative sum: no bars');
+  const pos = P.parseTable(csv(['G,N', 'a,5', 'a,7', 'b,3']));
+  const tot = P.runStep({ preset: 'totals', groups: ['G'], value: 'N' }, pos);
+  assert.deepEqual(tot.bar, { col: 2, from: 0, to: 2, max: 12 });
+  assert.equal(tot.rows[tot.bar.to][0], 'Total of the groups');
+  assert.equal(P.runStep({ preset: 'totals', value: 'N' }, pos).bar, undefined, 'one line: no bars');
+  const big = P.parseTable(['V'].concat(Array.from({ length: 1500 }, (_, i) => 'v' + i), ['v0', 'v0']).join('\n'));
+  assert.equal(P.runStep({ preset: 'counts', column: 'V' }, big).bar.max, 3);
+  assert.equal(P.runStep({ preset: 'duplicates', keys: ['V'] }, big).bar, undefined, 'no count column: no bars');
+  const x = P.runStep({ preset: 'crosstab', row: 'G', col: 'N' }, pos);
+  assert.equal(x.bar.to, x.rows.length - 1, 'the Total row has no bar');
+});
