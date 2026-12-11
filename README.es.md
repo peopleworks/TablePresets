@@ -55,6 +55,10 @@ una; la página corre solo en tu navegador; y un conjunto de revisiones se puede
 
 ## Inicio rápido
 
+**Pruébalo en línea: [peopleworks.github.io/TablePresets](https://peopleworks.github.io/TablePresets/).** Es la
+misma página, servida por GitHub Pages; corre en tu navegador y tampoco envía nada a ningún lado. Para usarla sin
+internet:
+
 1. Descarga el repositorio (**Code > Download ZIP**) y descomprímelo, o clónalo.
 2. Abre `index.html` en Edge, Chrome o Firefox. Funciona desde el disco; no necesita servidor.
 3. Pulsa uno de los botones de **Try it with invented data** (datos inventados), elige un preset y pulsa

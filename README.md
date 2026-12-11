@@ -53,6 +53,10 @@ runs only in your browser, and a set of checks can be saved and shared without t
 
 ## Quick start
 
+**Try it online: [peopleworks.github.io/TablePresets](https://peopleworks.github.io/TablePresets/).** It is the same
+page, served by GitHub Pages; it runs in your browser and still sends nothing anywhere. To use it offline or on
+a computer without internet:
+
 1. Download the repository (**Code > Download ZIP**) and unzip it, or clone it.
 2. Open `index.html` in Edge, Chrome or Firefox. It works from the file system; no server is needed.
 3. Press one of the **Try it with invented data** buttons, pick a preset, and press **Run preset**.
