@@ -495,6 +495,7 @@ test('rowCompare: numbers, dates and text, row by row; blanks and unreadable val
 test('rowCompare in a recipe: != is read as <>, a bad operator or "as" is refused at import, missing columns skip', () => {
   const r = P.parseRecipes(JSON.stringify({ name: 'Fill', steps: [{ preset: 'rowcompare', left: 'Enrolled', op: '!=', right: 'Capacity' }] }))[0];
   assert.equal(r.steps[0].op, '<>');
+  assert.equal(P.normalizeOp('&gt;'), '>');
   assert.equal(P.describeStep(r.steps[0]), 'Rows where Enrolled <> Capacity.');
   assert.throws(() => P.parseRecipes(JSON.stringify({ name: 'Bad', steps: [{ preset: 'rowcompare', left: 'A', op: '=>', right: 'B' }] })), /step 1 \(rowcompare\): Unknown comparison "=>"/);
   assert.throws(() => P.parseRecipes(JSON.stringify({ name: 'Bad', steps: [{ preset: 'rowcompare', left: 'A', op: '>', right: 'B', as: 'money' }] })), /"as" is one of: auto, number, date, text/);

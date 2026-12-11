@@ -875,7 +875,8 @@
   // Text compares only with = and <>, exactly, as Oracle does; values that differ only in spaces or case are counted.
   // The result lists sheet row numbers and the two values, nothing else from the row.
   var OPS = { '>': 1, '>=': 1, '<': 1, '<=': 1, '=': 1, '<>': 1 };
-  var OP_ALIASES = { '==': '=', '!=': '<>', '≠': '<>', '≥': '>=', '≤': '<=', 'gt': '>', 'ge': '>=', 'lt': '<', 'le': '<=', 'eq': '=', 'ne': '<>' };
+  var OP_ALIASES = { '==': '=', '!=': '<>', '≠': '<>', '≥': '>=', '≤': '<=', 'gt': '>', 'ge': '>=', 'lt': '<', 'le': '<=', 'eq': '=', 'ne': '<>',
+    '&gt;': '>', '&gt;=': '>=', '&lt;': '<', '&lt;=': '<=', '&lt;&gt;': '<>' }; // HTML-escaped forms, as text copied from a web page can carry them
   function normalizeOp(op) {
     var o = String(op == null ? '' : op).trim(), a = OP_ALIASES[o.toLowerCase()];
     if (a) o = a;
